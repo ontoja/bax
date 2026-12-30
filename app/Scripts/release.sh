@@ -10,10 +10,11 @@ Scripts/build-app.sh
 
 APP="build/Bax.app"
 python3 ../scripts/licenses.py "$APP/Contents/Resources/Licenses.txt"
+strip -S "$APP/Contents/MacOS/Bax"
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"
 
-if grep -rqaF "$HOME" "$APP"; then
+if grep -rqaF -e "$HOME/" -e "$ROOT/" "$APP"; then
     echo "The app contains paths from this Mac" >&2
     exit 1
 fi
