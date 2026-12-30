@@ -8,7 +8,7 @@ A coding agent with a ghost in it.
 
 A native Mac app and a terminal tool, for any model you like.
 
-**[Install](#install)** &nbsp;&nbsp; **[Guide](docs/guide.md)** &nbsp;&nbsp; **[Models](#pick-any-model)**
+**[Download](https://github.com/ontoja/bax/releases/latest)** &nbsp;&nbsp; **[Guide](docs/guide.md)** &nbsp;&nbsp; **[Models](#pick-any-model)**
 
 </div>
 
@@ -56,18 +56,19 @@ You can switch in the middle of a conversation, and one model can hand a subtask
 
 ## Install
 
-You need a Mac with macOS 26 or later. There is no ready-made download yet, so you build bax yourself. With Xcode and Rust in place, that is three lines:
+You need a Mac with Apple silicon (M1 or later) and macOS 26 or later.
 
-```bash
-git clone https://github.com/ontoja/bax.git
-cd bax
-app/Scripts/build-app.sh --install
-```
+1. **[Download Bax](https://github.com/ontoja/bax/releases/latest)**: the file that ends in `.dmg`.
+2. Open it and drag **Bax** onto **Applications**.
+3. Open Bax from Applications. macOS stops it the first time: click **Done**.
+4. Open **System Settings**, then **Privacy & Security**, scroll down to **Security** and click **Open Anyway** next to Bax. Confirm with your password.
 
-About 3 minutes later on an M4, **Bax** is in your Applications. The first start helps you pick a model.
+You do steps 3 and 4 once for each version you download. macOS asks because Bax is not signed with a paid Apple developer account, so Apple has not checked it. If you would rather not skip that check, build Bax from the source below.
+
+The first start helps you pick a model.
 
 <details>
-<summary><b>Never built an app before? Every step, one by one</b></summary>
+<summary><b>Build it yourself, step by step</b></summary>
 
 You need about 3 GB of free space, plus room for Xcode. bax is tested on Apple silicon.
 
@@ -103,7 +104,7 @@ app/Scripts/build-app.sh --install
 
 The first build takes about 3 minutes on an M4 and longer on older Macs. It is done when you see `Installed /Applications/Bax.app`.
 
-**5. Open Bax** from Applications. A short introduction helps you pick a model. You can add an API key, or start with a free model that needs no account.
+**5. Open Bax** from Applications. macOS does not stop an app that you built yourself.
 
 </details>
 
@@ -127,7 +128,9 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 <details>
 <summary><b>Update</b></summary>
 
-Quit Bax, then run this in the `bax` folder:
+Quit Bax, download the new version and drag it onto Applications again. macOS may ask once more for the permissions you gave it.
+
+If you built it yourself, run this in the `bax` folder instead:
 
 ```bash
 git pull

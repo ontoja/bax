@@ -174,7 +174,7 @@ The app gives the model its own browser. It reads pages as text with numbered el
 
 The browser rests when you cannot see it: when the window is covered or minimised, or when you open another conversation. The page stops using the processor after a moment, and after five minutes its memory is freed. It loads again when you come back. A page where you typed something stays in memory, and one that plays sound or video keeps running. bax can still use the browser while it rests.
 
-[Install](../README.md#install) shows how to build it and put it in Applications.
+[Install](../README.md#install) shows how to get it.
 
 - The first start opens a short introduction: wake the ghost and walk with it through the theme, outfit, model, permissions, notes and shortcuts. Skip it at any time, and open it again in Settings, under About, or in the Help menu.
 - A new session opens in the ghost's room. Point at a thing and the ghost walks to it: the bookcase opens the brain, the computer changes the model, the lamp switches light and dark, the door changes the permission mode, and in chats a mirror leads to the outfits. The window shows the time of day, and it snows in winter. The ghost goes to the computer while you type.
