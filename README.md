@@ -15,16 +15,78 @@ bax is an independent project. It is not affiliated with, endorsed by or sponsor
 
 ## Install
 
-The app needs macOS 26, Xcode and Rust. This builds it and puts it in Applications:
+There is no ready-made download yet, so you build bax yourself. It takes a few commands, and most of the time is waiting.
+
+You need a Mac with macOS 26 or later and about 3 GB of free space, plus room for Xcode. It is tested on Apple silicon.
+
+**1. Install Xcode.** Get it for free from the [App Store](https://apps.apple.com/app/xcode/id497799835) and open it once, so it can finish setting up. Then open the Terminal app and run:
+
+```bash
+sudo xcode-select -s /Applications/Xcode.app
+sudo xcodebuild -license accept
+```
+
+Terminal asks for your Mac password and shows nothing while you type it.
+
+**2. Install Rust.** Run this and press Return when it asks:
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Then close Terminal and open it again.
+
+**3. Download bax.**
+
+```bash
+git clone https://github.com/ontoja/bax.git
+cd bax
+```
+
+**4. Build it.**
 
 ```bash
 app/Scripts/build-app.sh --install
 ```
 
-Only the terminal tool:
+The first build takes about 3 minutes on an M4 and longer on older Macs. It is done when you see `Installed /Applications/Bax.app`.
+
+**5. Open Bax** from Applications. A short introduction helps you pick a model. You can add an API key, or start with a free model that needs no account.
+
+### Update
+
+Quit Bax, then run this in the `bax` folder:
+
+```bash
+git pull
+app/Scripts/build-app.sh --install
+```
+
+Your conversations, notes and settings stay, because they are in `~/.bax`.
+
+### If something goes wrong
+
+| Message | What to do |
+|---|---|
+| `cargo: command not found` | Close Terminal and open it again. If it stays, repeat step 2. |
+| `xcrun: error` or `requires Xcode` | Repeat the two commands from step 1. |
+| `using Swift tools version 6.2.0 but the installed version is` an older one | Update Xcode in the App Store. |
+| `No such file or directory` | Go to the folder first with `cd bax`. |
+
+Something else? [Open an issue](https://github.com/ontoja/bax/issues) with the last lines from Terminal.
+
+### Only the terminal tool
+
+This one needs Rust, but not the full Xcode. Apple's small command line tools are enough, and `xcode-select --install` adds them:
 
 ```bash
 cargo install --path . --root ~/.local
+```
+
+Run it in the `bax` folder. If Terminal then says `bax: command not found`, add the folder to your path and open Terminal again:
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
 
 ## Use
@@ -179,11 +241,7 @@ The app gives the model its own browser. It reads pages as text with numbered el
 
 The browser rests when you cannot see it: when the window is covered or minimised, or when you open another conversation. The page stops using the processor after a moment, and after five minutes its memory is freed. It loads again when you come back. A page where you typed something stays in memory, and one that plays sound or video keeps running. bax can still use the browser while it rests.
 
-```bash
-app/Scripts/build-app.sh --install
-```
-
-This needs Xcode and Rust, and puts `Bax.app` in the Applications folder.
+[Install](#install) shows how to build it and put it in Applications.
 
 - The first start opens a short introduction: wake the ghost and walk with it through the theme, outfit, model, permissions, notes and shortcuts. Skip it at any time, and open it again in Settings, under About, or in the Help menu.
 - A new session opens in the ghost's room. Point at a thing and the ghost walks to it: the bookcase opens the brain, the computer changes the model, the lamp switches light and dark, the door changes the permission mode, and in chats a mirror leads to the outfits. The window shows the time of day, and it snows in winter. The ghost goes to the computer while you type.
