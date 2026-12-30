@@ -1,0 +1,23 @@
+html, body { margin: 0; min-height: 100%; }
+[data-screen] { container-type: inline-size; position: relative; box-sizing: border-box; overflow: hidden; }
+[data-screen][data-page] { width: 100% !important; min-height: 100vh; height: auto !important; }
+[data-slide] { position: relative; box-sizing: border-box; width: 1280px !important; height: 720px !important; overflow: hidden; }
+[data-notes], [data-sticky] { display: none !important; }
+[data-off] { display: none !important; }
+[data-go] { cursor: pointer; }
+#bax-stage > * { transform-origin: 0 0; }
+html:not([data-paged]) body { display: grid; place-items: center; min-height: 100vh; }
+html[data-kind=slides], html[data-kind=slides] body { background: #000 !important; overflow: hidden; }
+#bax-nav { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; max-width: calc(100% - 32px); box-sizing: border-box; overflow-x: auto; scrollbar-width: none; white-space: nowrap; gap: 2px; padding: 4px; border-radius: 99px; background: rgb(28 28 30 / .88); color: #fff; font: 500 12px/1 -apple-system, system-ui, sans-serif; z-index: 99999; }
+#bax-nav button { all: unset; padding: 8px 13px; border-radius: 99px; cursor: pointer; }
+#bax-nav button[aria-current=true] { background: rgb(255 255 255 / .18); }
+html[data-kind=slides] #bax-nav { left: auto; right: 14px; bottom: 12px; transform: none; padding: 7px 11px; opacity: 0; transition: opacity .2s; }
+html[data-kind=slides]:hover #bax-nav { opacity: .7; }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  #bax-nav { display: none; }
+  html[data-kind=slides] body { display: block; overflow: visible; }
+  html[data-kind=slides] [data-off] { display: block !important; }
+  html[data-kind=slides] #bax-stage { width: auto !important; height: auto !important; }
+  html[data-kind=slides] [data-slide] { transform: none !important; break-after: page; }
+}
