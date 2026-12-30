@@ -21,7 +21,7 @@ struct ModelPage: View {
                         FamilyWeight(family: family, side: 72)
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(alignment: .firstTextBaseline, spacing: 11) {
-                                Text(family.title).font(.system(size: 34, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+                                Text(family.title).font(.system(size: 34, weight: .semibold)).accessibilityAddTraits(.isHeader)
                                 Text(family.maker).font(.system(size: 15)).foregroundStyle(Theme.muted)
                             }
                             Text(family.about + ". " + skills)
@@ -74,7 +74,7 @@ struct ModelAnswer: View {
             HStack(alignment: .center, spacing: 20) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("\(size.label) \(size.fit.verdict.short)")
-                        .font(.system(size: 26, weight: .semibold, design: .rounded))
+                        .font(.system(size: 26, weight: .semibold))
                         .contentTransition(.opacity)
                     Text(detail).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 }

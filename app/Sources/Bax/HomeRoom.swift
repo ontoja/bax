@@ -282,7 +282,7 @@ struct HomeWords: View {
     var body: some View {
         let left = min(max(x - size.width / 2, 0), max(0, room - size.width))
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.system(size: detail == nil ? 23 : 18, weight: .semibold, design: .rounded)).tracking(-0.3).accessibilityAddTraits(.isHeader)
+            Text(title).font(.system(size: detail == nil ? 23 : 18, weight: .semibold)).tracking(-0.3).accessibilityAddTraits(.isHeader)
             if let detail { Text(detail).font(Theme.small).foregroundStyle(Theme.muted) }
         }
         .lineLimit(1)

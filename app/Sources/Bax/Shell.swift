@@ -63,7 +63,7 @@ final class Shell: Identifiable, LocalProcessTerminalViewDelegate {
         view.installColors(shades.map { SwiftTerm.Color(red8: UInt16($0 >> 16 & 0xFF), green8: UInt16($0 >> 8 & 0xFF), blue8: UInt16($0 & 0xFF)) })
         view.nativeBackgroundColor = NSColor(hex: dark ? 0x181818 : 0xFFFFFF)
         view.nativeForegroundColor = NSColor(hex: dark ? 0xF1F1F1 : 0x1A1A1A)
-        view.caretColor = NSColor(hex: dark ? 0xFFCB4D : 0x3B4CCA)
+        view.caretColor = NSColor(hex: dark ? 0xA08BE8 : 0x6A4FC0)
         view.selectedTextBackgroundColor = NSColor(hex: dark ? 0x4A4A4E : 0xD5DCEB)
     }
 

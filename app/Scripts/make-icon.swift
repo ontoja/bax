@@ -22,7 +22,7 @@ let shape = [
     "..oo..ooo..ooo..",
 ]
 let colors: [Character: UInt32] = [
-    "#": 0xF4F4F6, "s": 0xBFC2D2, "e": 0x1C1C22, "r": 0xFFC53D, "d": 0xD9961A, "p": 0xF2BBA8,
+    "#": 0xF4F4F6, "s": 0xBFC2D2, "e": 0x1C1C22, "r": 0x8A72E0, "d": 0x654FB8, "p": 0xF2BBA8,
 ]
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -36,7 +36,7 @@ for size in [16, 32, 128, 256, 512] {
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
         let inset = side * 0.098
         let box = NSRect(x: inset, y: inset, width: side - inset * 2, height: side - inset * 2)
-        NSColor(srgbRed: 0.110, green: 0.141, blue: 0.294, alpha: 1).setFill()
+        NSColor(srgbRed: 0.149, green: 0.145, blue: 0.169, alpha: 1).setFill()
         NSBezierPath(roundedRect: box, xRadius: box.width * 0.225, yRadius: box.width * 0.225).fill()
         let exact = box.width * 0.68 / 19
         let pixel = side >= 64 ? exact.rounded(.down) : exact

@@ -434,7 +434,7 @@ struct UserBubble: View {
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 10)
-        .background(Theme.mine, in: UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 18, bottomTrailingRadius: 5, topTrailingRadius: 18))
+        .background(Theme.mine, in: .rect(cornerRadius: 16))
         .id(PieceID(item: item?.id, piece: 0))
         .layoutPriority(1)
     }
@@ -457,7 +457,7 @@ struct Progress: View {
                         .font(.system(size: 13))
                         if !live.lines.isEmpty {
                             DiffLines(lines: live.lines)
-                                .clipShape(.rect(cornerRadius: 11))
+                                .background(Theme.code, in: .rect(cornerRadius: 10))
                         }
                     }
                 } else if !talk.thinking.isEmpty {
@@ -620,8 +620,7 @@ struct DiffBox: View {
                     .disabled(!folded)
             }
         }
-        .background(Theme.code, in: .rect(cornerRadius: 11))
-        .clipShape(.rect(cornerRadius: 11))
+        .background(Theme.code, in: .rect(cornerRadius: 10))
     }
 }
 
@@ -635,8 +634,7 @@ struct DiffLines: View {
                 DiffRow(line: line, numbered: numbered)
             }
         }
-        .padding(.vertical, 5)
-        .background(Theme.code)
+        .padding(.vertical, 8)
     }
 }
 
@@ -828,7 +826,7 @@ struct QuestionCard: View {
                 }
                 .frame(maxHeight: 280)
                 .fixedSize(horizontal: false, vertical: true)
-                .clipShape(.rect(cornerRadius: 11))
+                .background(Theme.code, in: .rect(cornerRadius: 10))
             }
             let row = narrow
                 ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 9))

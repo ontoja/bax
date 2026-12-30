@@ -27,7 +27,7 @@ struct ArchivePage: View {
                     } else {
                         VStack(alignment: .leading, spacing: 14) {
                             HStack {
-                                Text("Archived").font(.system(size: 22, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+                                Text("Archived").font(.system(size: 22, weight: .semibold)).accessibilityAddTraits(.isHeader)
                                 Spacer()
                                 TextField("Filter", text: $query)
                                     .textFieldStyle(.plain)

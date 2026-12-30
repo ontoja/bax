@@ -82,7 +82,7 @@ private struct ProjectCard: View {
             HStack(alignment: .bottom, spacing: 16) {
                 HouseIcon(house: house, open: hovering).frame(height: 58, alignment: .bottom)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(project.name).font(.system(size: 17, weight: .semibold, design: .rounded)).lineLimit(1)
+                    Text(project.name).font(.system(size: 17, weight: .semibold)).lineLimit(1)
                     Text(project.instructions.isEmpty ? "No instructions yet" : project.instructions).font(.system(size: 13)).foregroundStyle(Theme.muted).lineLimit(1)
                     Text(house.note + files).font(Theme.small).foregroundStyle(Theme.muted).lineLimit(1)
                 }
@@ -133,7 +133,7 @@ struct ProjectPage: View {
                         HouseIcon(house: store.house(project), open: true)
                         TextField("Name", text: $name)
                             .textFieldStyle(.plain)
-                            .font(.system(size: 32, weight: .semibold, design: .rounded))
+                            .font(.system(size: 32, weight: .semibold))
                             .onSubmit(save)
                     }
                     VStack(alignment: .leading, spacing: 10) {
@@ -171,7 +171,7 @@ struct ProjectPage: View {
     private var conversations: some View {
         let list = store.sessions.filter { $0.project == project.id }
         return VStack(alignment: .leading, spacing: 6) {
-            Text("Conversations").font(.system(size: 17, weight: .semibold, design: .rounded)).padding(.bottom, 4)
+            Text("Conversations").font(.system(size: 17, weight: .semibold)).padding(.bottom, 4)
             if list.isEmpty {
                 Text("Start one above, or move one here from the list on the left with right click.").font(Theme.small).foregroundStyle(Theme.muted)
             }
@@ -183,7 +183,7 @@ struct ProjectPage: View {
     private var sources: some View {
         VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Instructions").font(.system(size: 17, weight: .semibold, design: .rounded))
+                Text("Instructions").font(.system(size: 17, weight: .semibold))
                 TextField("What should bax always know or do here?", text: $instructions, axis: .vertical)
                     .textFieldStyle(.plain)
                     .lineLimit(4...16)
@@ -192,7 +192,7 @@ struct ProjectPage: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Files").font(.system(size: 17, weight: .semibold, design: .rounded))
+                    Text("Files").font(.system(size: 17, weight: .semibold))
                     Spacer()
                     Button("Add") { store.chooseProjectFiles(project) }.buttonStyle(PillButton())
                 }
@@ -222,7 +222,7 @@ struct ProjectPage: View {
                 return true
             } isTargeted: { targeted = $0 }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Folder").font(.system(size: 17, weight: .semibold, design: .rounded))
+                Text("Folder").font(.system(size: 17, weight: .semibold))
                 HStack(spacing: 8) {
                     Text(project.folder.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? "No folder, new conversations are chats").foregroundStyle(Theme.muted).lineLimit(2)
                     Spacer(minLength: 4)

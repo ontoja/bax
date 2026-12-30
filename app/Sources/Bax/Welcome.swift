@@ -188,7 +188,7 @@ struct Speech: View {
 
     var body: some View {
         Text("\(Text(String(text.prefix(shown))))\(Text(String(text.dropFirst(shown))).foregroundStyle(.clear))")
-            .font(.system(size: 38, weight: .semibold, design: .rounded))
+            .font(.system(size: 38, weight: .semibold))
             .tracking(-0.8)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

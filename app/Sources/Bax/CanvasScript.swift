@@ -20,23 +20,23 @@ shade.innerHTML = `<style>
 :host{all:initial;--ink:#1d1d1f;--soft:#77777c;--edge:rgb(0 0 0/.14)}
 @media (prefers-color-scheme:dark){:host{--ink:#f5f5f7;--soft:#98989d;--edge:rgb(255 255 255/.16)}}
 #top{position:fixed;inset:0;pointer-events:none;overflow:hidden;font:500 12px -apple-system,system-ui;z-index:2147483647}
-.box{position:absolute;box-sizing:border-box;border:1.5px solid #3b4cca}
+.box{position:absolute;box-sizing:border-box;border:1.5px solid #6a4fc0}
 .box.many{border-style:solid;border-width:1px}
-.hover{position:absolute;box-sizing:border-box;border:1px solid #3b4cca;opacity:.7}
-.dot{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;box-sizing:border-box;background:#fff;border:1.5px solid #3b4cca;border-radius:3px;pointer-events:auto}
+.hover{position:absolute;box-sizing:border-box;border:1px solid #6a4fc0;opacity:.7}
+.dot{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;box-sizing:border-box;background:#fff;border:1.5px solid #6a4fc0;border-radius:3px;pointer-events:auto}
 .line{position:absolute;background:#e0409a}
-.drop{position:absolute;background:#3b4cca;border-radius:2px}
+.drop{position:absolute;background:#6a4fc0;border-radius:2px}
 .edge{position:absolute;box-sizing:border-box;border:1px solid var(--edge)}
 .name{position:absolute;display:flex;align-items:center;height:22px;font-size:13px;color:var(--soft);pointer-events:none}
 .name span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:auto;cursor:default}
-.name.on{color:#3b4cca}
+.name.on{color:#6a4fc0}
 .play{width:20px;height:20px;display:grid;place-items:center;pointer-events:auto;border-radius:6px;cursor:pointer!important}
 .play:hover{background:var(--edge)}
 .play svg{pointer-events:none}
 .title{position:absolute;white-space:nowrap;font-weight:650;font-size:15px;color:var(--ink);pointer-events:auto;cursor:default}
-.make{position:absolute;box-sizing:border-box;border:1.5px solid #3b4cca;background:rgb(59 76 202/.12)}
-.size{position:absolute;padding:3px 8px;border-radius:99px;background:#3b4cca;color:#fff;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
-.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:99px 99px 99px 4px;background:#3b4cca;color:#fff;display:grid;place-items:center;font-weight:600;font-size:11px}
+.make{position:absolute;box-sizing:border-box;border:1.5px solid #6a4fc0;background:rgb(106 79 192/.12)}
+.size{position:absolute;padding:3px 8px;border-radius:99px;background:#6a4fc0;color:#fff;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:99px 99px 99px 4px;background:#6a4fc0;color:#fff;display:grid;place-items:center;font-weight:600;font-size:11px}
 </style><div id="top"></div>`
 const top = shade.getElementById('top')
 
@@ -190,7 +190,7 @@ const paint = () => {
     html += `<div class="title" data-section="${i}" style="left:${x}px;top:${y - up * small}px;font-size:${15 * small}px">${plain(g.name)}</div>`
   })
   if (drag?.kind === 'make' && drag.moved) {
-    if (tool === 'pen') html += `<svg style="position:absolute;inset:0;width:100%;height:100%"><path d="M${drag.points.map((p) => p.join(' ')).join('L')}" fill="none" stroke="#3b4cca" stroke-width="${4 * zoom}" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    if (tool === 'pen') html += `<svg style="position:absolute;inset:0;width:100%;height:100%"><path d="M${drag.points.map((p) => p.join(' ')).join('L')}" fill="none" stroke="#6a4fc0" stroke-width="${4 * zoom}" stroke-linecap="round" stroke-linejoin="round"/></svg>`
     else html += piece('make', span(drag.at, drag.now), tool === 'circle' ? 'border-radius:50%' : '')
   }
   if (hovered?.isConnected && !picked.includes(hovered) && !drag && !editing) html += piece('hover', box(hovered))
@@ -555,7 +555,7 @@ const make = (d) => {
     const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), x = Math.min(...xs) - 4, y = Math.min(...ys) - 4
     const w = Math.max(...xs) - x + 4, h = Math.max(...ys) - y + 4
     const path = points.map((p) => `${round(p[0] - x)} ${round(p[1] - y)}`).join('L')
-    return insert(`<svg data-name="Drawing" viewBox="0 0 ${round(w)} ${round(h)}" style="width:${round(w)}px;height:${round(h)}px"><path d="M${path}" fill="none" stroke="var(--accent,#3b4cca)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, w, h, home, [x, y])
+    return insert(`<svg data-name="Drawing" viewBox="0 0 ${round(w)} ${round(h)}" style="width:${round(w)}px;height:${round(h)}px"><path d="M${path}" fill="none" stroke="var(--accent,#6a4fc0)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`, w, h, home, [x, y])
   }
   const spot = home ? [(area.x - box(home).x) / zoom, (area.y - box(home).y) / zoom] : null
   const [html, w, h] = shapes[kind]

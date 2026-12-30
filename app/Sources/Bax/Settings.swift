@@ -382,7 +382,7 @@ struct DefaultModel: View {
             PropView(prop: .computer(ready: model != nil), pixel: 3.5, moves: near && !still)
             VStack(alignment: .leading, spacing: 4) {
                 Text("New sessions use").foregroundStyle(Theme.muted)
-                Text(ModelName.short(model)).font(.system(size: 26, weight: .semibold, design: .rounded)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.7)
+                Text(ModelName.short(model)).font(.system(size: 26, weight: .semibold)).tracking(-0.4).lineLimit(1).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
             Button(model == nil ? "Choose" : "Change") { choosing = true }
@@ -523,7 +523,7 @@ struct AboutSettings: View {
         HStack(spacing: 20) {
             GhostPerch(pixel: 4, pointer: nil, draft: "").padding(.top, 14)
             VStack(alignment: .leading, spacing: 4) {
-                Text("bax").font(.system(size: 28, weight: .semibold, design: .rounded)).tracking(-0.4)
+                Text("bax").font(.system(size: 28, weight: .semibold)).tracking(-0.4)
                 Text("Version \(store.hello?.version ?? "")").foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 0)
@@ -577,7 +577,7 @@ struct SheetTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.system(size: 22, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+            Text(title).font(.system(size: 22, weight: .semibold)).accessibilityAddTraits(.isHeader)
             Text(detail)
                 .font(Theme.small)
                 .foregroundStyle(Theme.muted)

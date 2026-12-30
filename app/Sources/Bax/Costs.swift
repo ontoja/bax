@@ -51,7 +51,7 @@ struct CostSettings: View {
         SettingsGroup(title: "API keys this month", note: note) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(Money.text(stats.spent)).font(.system(size: 34, weight: .semibold, design: .rounded)).monospacedDigit().contentTransition(.numericText())
+                    Text(Money.text(stats.spent)).font(.system(size: 34, weight: .semibold)).monospacedDigit().contentTransition(.numericText())
                     if budget > 0 { Text("of \(Money.limit(budget))").foregroundStyle(Theme.muted) }
                     Spacer()
                 }

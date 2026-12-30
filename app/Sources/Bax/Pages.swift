@@ -157,7 +157,7 @@ struct NoteReader: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(title.replacing("_", with: " ")).font(.system(size: 26, weight: .semibold, design: .rounded))
+                        Text(title.replacing("_", with: " ")).font(.system(size: 26, weight: .semibold))
                         Spacer()
                         if shelf { Button("Back to shelf") { store.note = nil }.buttonStyle(PillButton()) }
                         Button("Edit") { NSWorkspace.shared.open(URL(fileURLWithPath: note.file)) }

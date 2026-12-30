@@ -99,7 +99,7 @@ struct BrainShelf: View {
                 BookHero(notes: notes, lit: lit) { store.openNote($0.path) }
                 if !latest.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Latest").font(.system(size: 22, weight: .semibold, design: .rounded))
+                        Text("Latest").font(.system(size: 22, weight: .semibold))
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 14, alignment: .top)], alignment: .leading, spacing: 14) {
                             ForEach(latest) { note in NoteCard(note: note, slot: BookPlan.slot(of: note, in: notes)) { store.openNote(note.path) } }
                         }
@@ -225,7 +225,7 @@ struct BookHero: View {
     private var words: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(pointed?.name ?? (notes.isEmpty ? "Nothing to read yet" : notes.count == 1 ? "One note" : "\(notes.count) notes"))
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .font(.system(size: 17, weight: .semibold))
                 .lineLimit(1)
             Text(pointed.map { $0.folder.isEmpty ? "Loose note" : $0.folder } ?? (notes.isEmpty ? "bax puts decisions and fixes here" : "Newest first"))
                 .font(Theme.small)

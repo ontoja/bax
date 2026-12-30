@@ -23,7 +23,7 @@ struct ServersPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Plug in your apps").font(.system(size: 32, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+                        Text("Plug in your apps").font(.system(size: 32, weight: .semibold)).accessibilityAddTraits(.isHeader)
                         Text("bax can use them in any chat, with any model.")
                             .font(.system(size: 15))
                             .foregroundStyle(Theme.muted)
@@ -291,7 +291,7 @@ struct TokenSetup: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Connect \(connector.title)")
-                    .font(.system(size: 24, weight: .semibold, design: .rounded))
+                    .font(.system(size: 24, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
                 Text("Sign in with gh auth login in the terminal and connect again, or paste an access token. bax keeps it in the macOS keychain.")
                     .foregroundStyle(Theme.muted)

@@ -61,7 +61,7 @@ struct ArtifactsPage: View {
                     } else {
                         VStack(alignment: .leading, spacing: 14) {
                             HStack {
-                                Text("Yours").font(.system(size: 22, weight: .semibold, design: .rounded))
+                                Text("Yours").font(.system(size: 22, weight: .semibold))
                                 Spacer()
                                 TextField("Filter", text: $query)
                                     .textFieldStyle(.plain)

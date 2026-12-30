@@ -207,7 +207,7 @@ struct SettingsHead: View {
         HStack(spacing: 18) {
             SettingsIcon(tab: tab, pixel: 4).offset(y: landed || still ? 0 : -14)
             VStack(alignment: .leading, spacing: 3) {
-                Text(tab.title).font(.system(size: 28, weight: .semibold, design: .rounded)).tracking(-0.4).accessibilityAddTraits(.isHeader)
+                Text(tab.title).font(.system(size: 28, weight: .semibold)).tracking(-0.4).accessibilityAddTraits(.isHeader)
                 Text(tab.note).foregroundStyle(Theme.muted)
             }
         }
@@ -223,7 +223,7 @@ struct SettingsList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Settings")
-                .font(.system(size: 28, weight: .semibold, design: .rounded))
+                .font(.system(size: 28, weight: .semibold))
                 .tracking(-0.4)
                 .padding(.leading, 8)
                 .accessibilityAddTraits(.isHeader)

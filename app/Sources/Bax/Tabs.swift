@@ -156,7 +156,7 @@ struct TabStrip: View {
     var body: some View {
         let active = talk.active?.id
         HStack(spacing: 4) {
-            if alone, !store.showSidebar { WindowButtons().padding(.leading, 2) }
+            if alone, !store.showSidebar { WindowButtons().padding(.leading, 72) }
             ScrollViewReader { reader in
                 ScrollView(.horizontal) {
                     HStack(spacing: 4) {

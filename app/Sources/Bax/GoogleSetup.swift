@@ -14,7 +14,7 @@ struct GoogleSetup: View {
         VStack(alignment: .leading, spacing: 20) {
             GoogleStage(done: step == "sign_in")
             VStack(alignment: .leading, spacing: 8) {
-                Text("Let bax into Google").font(.system(size: 28, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+                Text("Let bax into Google").font(.system(size: 28, weight: .semibold)).accessibilityAddTraits(.isHeader)
                 Text("Google wants every app that reads mail to have its own pass. It makes one for you on a single page, for free. You do this once for Gmail, Calendar and Drive, and there is nothing to type.")
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)

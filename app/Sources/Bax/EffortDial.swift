@@ -62,7 +62,7 @@ struct EffortPanel: View {
             if !levels.isEmpty {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(level.title)
-                        .font(.system(size: 24, weight: .semibold, design: .rounded))
+                        .font(.system(size: 24, weight: .semibold))
                         .contentTransition(.opacity)
                     Text(level.about).foregroundStyle(Theme.muted)
                 }

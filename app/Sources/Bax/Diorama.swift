@@ -44,7 +44,7 @@ struct PageTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 32, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+            Text(title).font(.system(size: 32, weight: .semibold)).accessibilityAddTraits(.isHeader)
             Text(about).font(.system(size: 15)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
     }

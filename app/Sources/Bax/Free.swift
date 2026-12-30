@@ -218,7 +218,7 @@ struct FreeSheet: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Free models").font(.system(size: 26, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+                    Text("Free models").font(.system(size: 26, weight: .semibold)).accessibilityAddTraits(.isHeader)
                     FreeSettings()
                 }
                 .padding(24)

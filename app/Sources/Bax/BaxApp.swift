@@ -112,18 +112,14 @@ struct RootView: View {
             if let tour = store.tour {
                 WelcomeView(tour: tour).id(ObjectIdentifier(tour))
             } else {
-                Rail()
                 if store.showSidebar {
-                    SessionPanel()
-                        .frame(width: 232)
-                        .padding(.trailing, 8)
-                        .transition(.move(edge: .leading).combined(with: .opacity))
+                    Sidebar()
+                        .frame(width: Sidebar.width)
+                        .transition(.move(edge: .leading))
                 }
                 Page()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Theme.main)
-                    .clipShape(.rect(cornerRadius: 18))
-                    .padding([.top, .bottom, .trailing], 8)
             }
         }
         .animation(.easeOut(duration: 0.18), value: store.showSidebar)
@@ -278,7 +274,7 @@ struct Header<Leading: View, Trailing: View>: View {
     var body: some View {
         HStack(spacing: 6) {
             if !store.showSidebar {
-                WindowButtons().padding(.leading, 6)
+                WindowButtons().padding(.leading, 76)
             }
             leading
                 .padding(.leading, store.showSidebar ? 17 : 6)

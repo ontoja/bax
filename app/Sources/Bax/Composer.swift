@@ -245,9 +245,9 @@ struct Composer: View {
         .padding(.leading, 15)
         .padding(.trailing, 8)
         .padding(.bottom, 8)
-        .background(Theme.raised, in: .rect(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(targeted ? Theme.accent : Theme.border.opacity(0.8)))
-        .overlay { LaunchRing(launch: talk.launches, radius: 22) }
+        .background(Theme.raised, in: .rect(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(targeted ? Theme.accent : Theme.border.opacity(0.8)))
+        .overlay { LaunchRing(launch: talk.launches, radius: 16) }
         .overlay(alignment: .topLeading) {
             ZStack {
                 let list = suggestions

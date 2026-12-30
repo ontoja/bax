@@ -199,7 +199,7 @@ struct ShipSheet: View {
         let commit = shipment.kind == .commit
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
-                Text(commit ? "Commit" : "Pull request").font(.system(size: 20, weight: .semibold, design: .rounded))
+                Text(commit ? "Commit" : "Pull request").font(.system(size: 20, weight: .semibold))
                 Spacer()
                 Button {
                     Task { await store.write(shipment, model: talk.model) }

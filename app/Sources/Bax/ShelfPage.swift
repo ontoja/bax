@@ -35,7 +35,7 @@ struct ShelfPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Models that live on your Mac").font(.system(size: 32, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+                        Text("Models that live on your Mac").font(.system(size: 32, weight: .semibold)).accessibilityAddTraits(.isHeader)
                         Text(intro(shelf)).font(.system(size: 15)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                     }
                     if !picks.isEmpty { ShelfHero(families: picks) }
@@ -81,7 +81,7 @@ struct ShelfPage: View {
     @ViewBuilder private func cards(_ title: String, _ families: [ShelfFamily]) -> some View {
         if !families.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                Text(title).font(.system(size: 21, weight: .semibold, design: .rounded)).accessibilityAddTraits(.isHeader)
+                Text(title).font(.system(size: 21, weight: .semibold)).accessibilityAddTraits(.isHeader)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 268), spacing: 14, alignment: .top)], spacing: 14) {
                     ForEach(families) { ShelfCard(family: $0) }
                 }

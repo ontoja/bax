@@ -223,7 +223,7 @@ fn tally(text: &str, month: &str, day: impl Fn(i64) -> Option<String>) -> Value 
         "models": models.iter().map(|(model, (tokens, cost))| json!({
             "model": model, "tokens": tokens, "cost": cost
         })).collect::<Vec<_>>(),
-        "spent": monthly.iter().map(|(_, cost)| cost).sum::<f64>(),
+        "spent": monthly.iter().fold(0.0, |all, (_, cost)| all + cost),
         "bills": monthly.iter().map(|(model, cost)| json!({
             "model": model, "cost": cost
         })).collect::<Vec<_>>(),

@@ -1,95 +1,104 @@
 import SwiftUI
 
-struct Rail: View {
-    static let width: CGFloat = 80
+struct Sidebar: View {
+    static let width: CGFloat = 256
 
     @Environment(Store.self) private var store
-    @State private var happy = false
 
     var body: some View {
-        VStack(spacing: 3) {
-            Color.clear.frame(height: Theme.header + 2).contentShape(.rect).gesture(WindowDragGesture())
-            Button {
-                store.newTalk()
-                greet()
-            } label: {
-                Ghost(pixel: 2, mood: mood)
-                    .frame(width: 60, height: 52)
-                    .background(store.route == .home ? Theme.main : .clear, in: .rect(cornerRadius: 16))
-                    .contentShape(.rect)
+        VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                Spacer()
+                WindowButtons()
+                ModeSwitch()
             }
-            .buttonStyle(.plain)
-            .help("New session, ⌘N")
-            .accessibilityLabel("New session")
-            .padding(.bottom, 8)
-            RailButton(symbol: "bubble.left.and.bubble.right", title: "Group", help: "New group chat") { store.gathering = GroupDraft() }
-            RailButton(symbol: "square.stack", title: "Projects", selected: store.inProjects) { store.go(.projects) }
-            RailButton(symbol: "books.vertical", title: "Brain", selected: store.route == .brain) { store.go(.brain) }
-            RailButton(symbol: "powerplug", title: "Plugs", help: "Apps and MCP servers", selected: store.route == .servers) { store.go(.servers) }
-            RailButton(symbol: "paintbrush.pointed", title: "Creations", selected: store.route == .artifacts) { store.go(.artifacts) }
-            RailButton(symbol: "shippingbox", title: "Models", help: "Model Library", selected: inShelf) { store.go(.shelf) }
-            MoreButton()
-            Spacer(minLength: 8)
-            UsageButton()
-            RailButton(symbol: "gearshape", title: "Settings", selected: store.route == .settings) { store.go(.settings) }
+            .padding(.leading, 78)
+            .padding(.trailing, 4)
+            .frame(height: Theme.header + 6)
+            .background {
+                Color.clear.contentShape(.rect).gesture(WindowDragGesture())
+            }
+            PageStrip().padding(.horizontal, 8).padding(.top, 2)
+            NewRow().padding(.horizontal, 8).padding(.top, 8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) { SessionLists() }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 16)
+            }
+            .scrollIndicators(.never)
+            Footer()
         }
-        .padding(.bottom, 10)
-        .frame(width: Self.width)
-        .frame(maxHeight: .infinity)
+    }
+}
+
+struct PageStrip: View {
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        HStack(spacing: 0) {
+            StripButton(symbol: "square.stack", title: "Projects", selected: store.inProjects) { store.go(.projects) }
+            StripButton(symbol: "books.vertical", title: "Brain", selected: store.route == .brain) { store.go(.brain) }
+            StripButton(symbol: "powerplug", title: "Plugs", selected: store.route == .servers) { store.go(.servers) }
+            StripButton(symbol: "paintbrush.pointed", title: "Creations", selected: store.route == .artifacts) { store.go(.artifacts) }
+            StripButton(symbol: "shippingbox", title: "Model Library", selected: inShelf) { store.go(.shelf) }
+            MoreButton()
+        }
     }
 
     private var inShelf: Bool {
         if case .model = store.route { return true }
         return store.route == .shelf
     }
-
-    private var mood: Ghost.Mood {
-        if happy { return .happy }
-        return store.byID.values.contains(where: \.running) ? .working : .idle
-    }
-
-    private func greet() {
-        happy = true
-        Task {
-            try? await Task.sleep(for: .seconds(0.9))
-            happy = false
-        }
-    }
 }
 
-struct RailButton: View {
+struct StripButton: View {
     let symbol: String
     let title: String
-    var help = ""
-    var selected = false
+    let selected: Bool
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { RailLabel(symbol: symbol, title: title, selected: selected) }
-            .buttonStyle(.plain)
-            .help(help.isEmpty ? title : help)
+        Button(action: action) { StripIcon(symbol: symbol, selected: selected) }
+            .buttonStyle(RowButton(selected: selected))
+            .help(title)
+            .accessibilityLabel(title)
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-struct RailLabel: View {
+struct StripIcon: View {
     let symbol: String
-    let title: String
-    var selected = false
-    @State private var hovering = false
+    let selected: Bool
 
     var body: some View {
-        VStack(spacing: 4) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .medium))
-                .frame(width: 46, height: 28)
-                .background(selected ? Theme.accent : hovering ? Theme.hover : .clear, in: .capsule)
-                .foregroundStyle(selected ? Theme.onAccent : Theme.text)
-            Text(title).font(.system(size: 10.5, weight: selected ? .semibold : .medium, design: .rounded)).foregroundStyle(selected ? Theme.text : Theme.muted)
+        Image(systemName: symbol)
+            .font(.system(size: 14.5))
+            .foregroundStyle(selected ? Theme.accent : Theme.muted)
+            .frame(maxWidth: .infinity)
+            .frame(height: 32)
+            .contentShape(.rect)
+    }
+}
+
+struct NewRow: View {
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button { store.newTalk() } label: {
+                HStack(spacing: 9) {
+                    Image(systemName: "plus").font(.system(size: 14)).frame(width: 18)
+                    Text(store.chatMode ? "New chat" : "New session")
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 9)
+                .frame(height: 32)
+            }
+            .buttonStyle(RowButton(selected: store.route == .home))
+            .help("⌘N")
+            IconButton(symbol: "person.2", help: "New group chat") { store.gathering = GroupDraft() }.padding(.leading, 4)
+            IconButton(symbol: "magnifyingglass", help: "Search, ⌘K") { store.searching = true }
         }
-        .frame(width: 66, height: 50)
-        .contentShape(.rect)
-        .onHover { hovering = $0 }
     }
 }
 
@@ -100,6 +109,7 @@ struct MoreButton: View {
         let pages: [(Route, String, String)] = [
             (.tasks, "Scheduled", "clock"), (.commands, "Skills and Commands", "command"), (.archive, "Archive", "archivebox"),
         ]
+        let selected = pages.contains { $0.0 == store.route }
         Menu {
             ForEach(pages, id: \.0) { page in
                 Button(page.1, systemImage: page.2) { store.go(page.0) }
@@ -108,97 +118,75 @@ struct MoreButton: View {
                 store.settingsTab = .usage
                 store.go(.settings)
             }
-            Divider()
-            Picker("Appearance", selection: Bindable(store).look) {
-                ForEach(Look.allCases) { Text($0.title).tag($0) }
-            }
-            Button("Show bax Folder in Finder") {
-                if let home = store.hello?.home {
-                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: home)])
-                }
-            }
         } label: {
-            RailLabel(symbol: "ellipsis", title: "More", selected: pages.contains { $0.0 == store.route })
+            StripIcon(symbol: "ellipsis", selected: selected)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(RowButton(selected: selected))
         .menuIndicator(.hidden)
-        .fixedSize()
-    }
-}
-
-struct SessionPanel: View {
-    @Environment(Store.self) private var store
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Text("Sessions").font(.system(size: 17, weight: .bold, design: .rounded)).accessibilityAddTraits(.isHeader)
-                Spacer()
-                WindowButtons()
-            }
-            .padding(.leading, 13)
-            .padding(.trailing, 4)
-            .frame(height: Theme.header + 8)
-            .background {
-                Color.clear.contentShape(.rect).gesture(WindowDragGesture())
-            }
-            VStack(spacing: 8) {
-                Button { store.searching = true } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium))
-                        Text("Search")
-                        Spacer(minLength: 0)
-                        Text("⌘K").font(Theme.small)
-                    }
-                    .foregroundStyle(Theme.muted)
-                    .padding(.horizontal, 12)
-                    .frame(height: 32)
-                    .background(Theme.main, in: .capsule)
-                    .contentShape(.capsule)
-                }
-                .buttonStyle(.plain)
-                ModeSwitch()
-            }
-            .padding(.horizontal, 8)
-            .padding(.top, 4)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) { SessionLists() }
-                    .padding(.horizontal, 4)
-                    .padding(.bottom, 16)
-            }
-            .scrollIndicators(.never)
-        }
+        .help("More")
+        .accessibilityLabel("More")
     }
 }
 
 struct ModeSwitch: View {
     @Environment(Store.self) private var store
-    @Namespace private var space
 
     var body: some View {
         HStack(spacing: 0) {
-            segment("Code", !store.chatMode) { store.setChatMode(false) }
-            segment("Chat", store.chatMode) { store.setChatMode(true) }
+            segment("bubble.left.and.bubble.right", "Chat", store.chatMode) { store.setChatMode(true) }
+            segment("chevron.left.forwardslash.chevron.right", "Code", !store.chatMode) { store.setChatMode(false) }
         }
-        .padding(3)
-        .background(Theme.track, in: .capsule)
+        .background(Theme.track, in: .rect(cornerRadius: 8))
     }
 
-    private func segment(_ title: String, _ on: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            withAnimation(.snappy(duration: 0.22)) { action() }
-        } label: {
-            Text(title)
-                .font(.system(size: 12.5, weight: .semibold, design: .rounded))
-                .frame(maxWidth: .infinity)
-                .frame(height: 26)
-                .background { if on { Capsule().fill(Theme.segment).matchedGeometryEffect(id: "on", in: space) } }
+    private func segment(_ symbol: String, _ title: String, _ on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12.5))
+                .frame(width: 34, height: 27)
+                .background(on ? Theme.segment : .clear, in: .rect(cornerRadius: 8))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .foregroundStyle(on ? Theme.text : Theme.muted)
+        .help(title)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+struct Footer: View {
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Menu {
+                Picker("Appearance", selection: Bindable(store).look) {
+                    ForEach(Look.allCases) { Text($0.title).tag($0) }
+                }
+                Button("Show bax Folder in Finder") {
+                    if let home = store.hello?.home {
+                        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: home)])
+                    }
+                }
+            } label: {
+                HStack(spacing: 9) {
+                    Ghost(pixel: 1.25, mood: store.byID.values.contains(where: \.running) ? .working : .idle)
+                    Text(ModelName.short(store.hello?.model)).foregroundStyle(Theme.muted).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(.rect)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            UsageButton()
+            IconButton(symbol: "gearshape", help: "Settings", active: store.route == .settings) { store.go(.settings) }
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .frame(height: 46)
     }
 }
 

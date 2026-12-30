@@ -370,7 +370,7 @@ struct StatsFacts: View {
     private func fact(_ name: String, _ tokens: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(tokens.formatted(.number.notation(.compactName).precision(.significantDigits(1...3)).locale(Locale(identifier: "en_US"))))
-                .font(.system(size: 26, weight: .semibold, design: .rounded))
+                .font(.system(size: 26, weight: .semibold))
                 .help("\(tokens.formatted()) tokens")
             Text(name).font(Theme.small).foregroundStyle(Theme.muted)
         }

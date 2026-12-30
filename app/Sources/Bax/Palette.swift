@@ -288,7 +288,7 @@ struct PalettePreview: View {
 
     private func head(_ row: PaletteRow) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(row.title).font(.system(size: 22, weight: .semibold, design: .rounded)).lineLimit(3)
+            Text(row.title).font(.system(size: 22, weight: .semibold)).lineLimit(3)
             if case .session(let id) = row.preview, let session = store.sessions.first(where: { $0.id == id }) {
                 let when = Date(timeIntervalSince1970: TimeInterval(session.updated))
                 Group {

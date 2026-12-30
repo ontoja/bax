@@ -123,7 +123,7 @@ struct GroupWelcome: View {
                         .animation(still ? nil : .spring(duration: 0.55, bounce: 0.45).delay(Double(at) * 0.1), value: landed)
                 }
             }
-            Text("Everyone is here").font(.system(size: 26, weight: .semibold, design: .rounded))
+            Text("Everyone is here").font(.system(size: 26, weight: .semibold))
             Text("They answer one after another and see what the others said.\nWrite @ and a name to ask just one of them.")
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
@@ -200,7 +200,7 @@ struct GroupSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(draft.session == nil ? "New group chat" : "Who is in the group").font(.system(size: 24, weight: .semibold, design: .rounded))
+                    Text(draft.session == nil ? "New group chat" : "Who is in the group").font(.system(size: 24, weight: .semibold))
                     Text("Pick 2 to \(Self.most) chats").foregroundStyle(Theme.muted)
                 }
                 Spacer()
