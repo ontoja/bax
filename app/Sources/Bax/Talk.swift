@@ -659,7 +659,7 @@ struct DiffRow: View {
         .font(.system(size: 12, design: .monospaced))
         .padding(.vertical, 1.5)
         .padding(.trailing, 10)
-        .background(line.k == "add" ? Theme.addedFill : line.k == "del" ? Theme.removedFill : .clear)
+        .background(line.k == "add" ? Theme.addedFill : line.k == "del" ? Theme.removedFill : .clear, in: Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
