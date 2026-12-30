@@ -16,7 +16,7 @@ cp "$(cd .. && cargo metadata --no-deps --format-version 1 | python3 -c 'import 
 cp Support/Info.plist "$APP/Contents/Info.plist"
 cp Support/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
-IDENTITY="$(security find-identity -v -p codesigning | awk 'NR==1 && /[0-9A-F]{40}/ {print $2}')"
+IDENTITY="${BAX_IDENTITY:-$(security find-identity -v -p codesigning | awk 'NR==1 && /[0-9A-F]{40}/ {print $2}')}"
 codesign --force --sign "${IDENTITY:--}" "$APP/Contents/Helpers/bax"
 codesign --force --sign "${IDENTITY:--}" "$APP"
 
