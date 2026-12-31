@@ -55,21 +55,40 @@ struct BrainPage: View {
     }
 
     private var notes: some View {
+        GeometryReader { space in
+            if space.size.width >= 700 { wideNotes } else { narrowNotes }
+        }
+    }
+
+    @ViewBuilder private var narrowNotes: some View {
+        if store.note != nil {
+            NoteReader(shelf: true)
+        } else {
+            VStack(spacing: 0) {
+                SearchField(prompt: "Search notes", text: $query)
+                    .padding(.horizontal, 28)
+                    .padding(.vertical, 12)
+                if let brain = store.brain, query.isEmpty {
+                    BrainShelf(notes: brain.notes, lit: nil, lists: true)
+                } else {
+                    ScrollView { NoteRows(notes: filtered).padding(.horizontal, 18).padding(.bottom, 16) }
+                }
+            }
+        }
+    }
+
+    private var wideNotes: some View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
-                TextField("Filter notes", text: $query)
-                    .textFieldStyle(.plain)
-                    .padding(.horizontal, 12)
-                    .frame(height: 30)
-                    .background(Theme.code, in: .capsule)
-                    .padding(12)
-                NoteList(notes: filtered)
+                SearchField(prompt: "Search notes", text: $query, small: true).padding(12)
+                ScrollView { NoteRows(notes: filtered).padding(.horizontal, 8) }
                 if let brain = store.brain {
                     Text(footer(brain))
                         .font(Theme.small)
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 12)
                 }
             }
             .frame(width: 290)
@@ -118,31 +137,28 @@ struct BrainMenu: View {
     }
 }
 
-struct NoteList: View {
+struct NoteRows: View {
     @Environment(Store.self) private var store
     let notes: [Note]
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 1) {
-                ForEach(notes) { note in
-                    Button { store.openNote(note.path) } label: {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(note.name).lineLimit(1)
-                            Text(note.folder.isEmpty ? "/" : note.folder)
-                                .font(.system(size: 11.5))
-                                .foregroundStyle(Theme.muted)
-                                .lineLimit(1)
-                                .truncationMode(.head)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+        LazyVStack(spacing: 1) {
+            ForEach(notes) { note in
+                Button { store.openNote(note.path) } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(note.name).lineLimit(1)
+                        Text(note.folder.isEmpty ? "Loose notes" : note.folder)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(Theme.muted)
+                            .lineLimit(1)
+                            .truncationMode(.head)
                     }
-                    .buttonStyle(RowButton(selected: store.note?.path == note.path))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
                 }
+                .buttonStyle(RowButton(selected: store.note?.path == note.path))
             }
-            .padding(.horizontal, 8)
         }
     }
 }
@@ -288,6 +304,9 @@ struct CommandEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            SheetTitle(title: draft.path == nil ? "New command" : "Edit command", detail: "A prompt you start with a slash.")
+                .padding(.horizontal, 24)
+                .padding(.top, 22)
             Form {
                 Section {
                     TextField("Name", text: $draft.name, prompt: Text("review"))
@@ -305,6 +324,7 @@ struct CommandEditor: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
             SheetFooter(problem: problem, confirm: "Save command", close: close) {
                 do {
                     try await store.saveCommand(name: draft.name, about: draft.about, body: draft.body, path: draft.path)
@@ -314,7 +334,7 @@ struct CommandEditor: View {
                 }
             }
         }
-        .frame(width: 540, height: 470)
+        .frame(width: 540, height: 540)
     }
 }
 

@@ -32,7 +32,7 @@ struct ServersPage: View {
                         ServersHero(plugs: plugs, offers: offers, connect: connect)
                     }
                     if !store.servers.isEmpty {
-                        SettingsGroup(title: "Connected", note: "New messages can use these tools.") {
+                        SettingsGroup(title: "Connected", note: store.servers.contains(where: \.enabled) ? "New messages can use these tools." : "Turn one on to use its tools.") {
                             ForEach(store.servers) { server in
                                 ServerRow(server: server, connector: connector(of: server)) { connect(server.name) }
                             }
@@ -82,13 +82,7 @@ struct ServersPage: View {
     }
 
     private var search: some View {
-        HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
-            TextField("Find a service", text: $query).textFieldStyle(.plain)
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 34)
-        .background(Theme.code, in: .capsule)
+        SearchField(prompt: "Search services", text: $query)
     }
 
     private var plugs: [Plug] {
@@ -98,7 +92,7 @@ struct ServersPage: View {
                 else if status?.error != nil { .trouble }
                 else if status?.tools != nil { .ready }
                 else { .checking }
-            return Plug(id: server.name, title: server.auto == true ? "Roblox Studio" : connector(of: server)?.title ?? server.name, state: state)
+            return Plug(id: server.name, title: server.isStudio ? "Roblox Studio" : connector(of: server)?.title ?? server.name, state: state)
         }
     }
 
@@ -217,9 +211,9 @@ struct ServerRow: View {
     var body: some View {
         let status = store.serverStatus[server.name]
         let auto = server.auto == true
-        let title = auto ? "Roblox Studio" : connector?.title ?? server.name
+        let title = server.isStudio ? "Roblox Studio" : connector?.title ?? server.name
         HStack(spacing: 12) {
-            ServiceIcon(id: auto ? server.name : connector?.id ?? "", title: title)
+            ServiceIcon(id: server.isStudio ? "roblox-studio" : connector?.id ?? "", title: title)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).fontWeight(.medium)
                 detail(status)
@@ -327,7 +321,10 @@ struct ServerEditor: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            SheetTitle(title: "Add your own server", detail: "Any MCP server works, on this Mac or on the web.")
+                .padding(.horizontal, 24)
+                .padding(.top, 22)
             Form {
                 Section {
                     TextField("Name", text: $name, prompt: Text("playwright"))
@@ -337,6 +334,7 @@ struct ServerEditor: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
             SheetFooter(problem: problem, confirm: "Add server", close: close) {
                 do {
                     try await store.changeServer("mcp_add", ["name": name, "target": target])
@@ -346,6 +344,6 @@ struct ServerEditor: View {
                 }
             }
         }
-        .frame(width: 500, height: 250)
+        .frame(width: 500, height: 330)
     }
 }

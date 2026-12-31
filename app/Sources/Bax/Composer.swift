@@ -676,12 +676,15 @@ struct ModelPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TextField("Search or type provider/model", text: $query)
-                .textFieldStyle(.plain)
-                .focused($focused)
-                .padding(.horizontal, 14)
-                .frame(height: 40)
-                .onSubmit(pickFirst)
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(Theme.muted)
+                TextField("Search or type provider/model", text: $query)
+                    .textFieldStyle(.plain)
+                    .focused($focused)
+                    .onSubmit(pickFirst)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 40)
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 1) {

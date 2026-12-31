@@ -68,18 +68,7 @@ struct GraphControls: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 Spacer(minLength: 0)
-                TextField("Find a note", text: $graph.query)
-                    .textFieldStyle(.plain)
-                    .font(Theme.small)
-                    .padding(.horizontal, 12)
-                    .frame(minWidth: 110, maxWidth: 190)
-                    .frame(height: 30)
-                    .background(Theme.code, in: .capsule)
-                    .onSubmit(openFirst)
-                    .onKeyPress(.escape) {
-                        graph.query = ""
-                        return .handled
-                    }
+                SearchField(prompt: "Search notes", text: $graph.query, small: true, submit: openFirst).frame(minWidth: 130, maxWidth: 200)
             }
             Spacer(minLength: 0)
             HStack(alignment: .bottom) {

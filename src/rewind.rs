@@ -76,7 +76,11 @@ pub fn plan(session: &str, at: usize) -> Plan {
     })
 }
 
-fn sort(points: &[Point], at: usize, now: impl Fn(&PathBuf) -> Option<String>) -> Plan {
+pub fn edits(session: &str) -> Vec<Kept> {
+    merge(&load(session), 0)
+}
+
+fn merge(points: &[Point], at: usize) -> Vec<Kept> {
     let mut merged: Vec<Kept> = Vec::new();
     for kept in points.iter().filter(|p| p.at >= at).flat_map(|p| &p.files) {
         match merged.iter_mut().find(|m| m.path == kept.path) {
@@ -84,8 +88,12 @@ fn sort(points: &[Point], at: usize, now: impl Fn(&PathBuf) -> Option<String>) -
             None => merged.push(kept.clone()),
         }
     }
+    merged
+}
+
+fn sort(points: &[Point], at: usize, now: impl Fn(&PathBuf) -> Option<String>) -> Plan {
     let mut plan = Plan::default();
-    for kept in merged {
+    for kept in merge(points, at) {
         let now = now(&kept.path);
         if now == kept.old {
             continue;
@@ -164,5 +172,8 @@ mod tests {
         assert_eq!(plan.later, ["b"]);
         assert_eq!(sort(&points, 0, now).back[0].old, None);
         assert_eq!(sort(&points, 9, now), Plan::default());
+        let whole = merge(&points, 0);
+        assert_eq!(whole.len(), 3);
+        assert_eq!(whole[0], kept("a", None, Some("3")));
     }
 }

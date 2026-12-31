@@ -173,6 +173,9 @@ nonisolated struct History: Decodable, Sendable {
     let updated: Int
     let items: [Entry]
     let members: [Peer]
+    let used: Int?
+    let guess: Bool?
+    let changed: [FileChange]?
 }
 
 nonisolated struct Started: Decodable, Sendable {
@@ -234,6 +237,7 @@ nonisolated struct McpServer: Decodable, Equatable, Identifiable, Sendable {
     let auth: String?
     let auto: Bool?
     var id: String { name }
+    var isStudio: Bool { auto == true || name == "roblox-studio" }
 }
 
 nonisolated struct Connector: Decodable, Equatable, Identifiable, Sendable {

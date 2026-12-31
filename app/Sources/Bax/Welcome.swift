@@ -388,7 +388,6 @@ struct MindRow: View {
         HStack(spacing: 10) {
             Button(action: choose) {
                 HStack(spacing: 13) {
-                    ChoiceMark(selected: selected).opacity(usable ? 1 : 0.4)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(provider.custom ? provider.name : provider.about).foregroundStyle(usable ? Theme.text : Theme.muted)
                         Text(detail).font(Theme.small).foregroundStyle(Theme.muted).lineLimit(2)
@@ -411,6 +410,9 @@ struct MindRow: View {
                 .accessibilityLabel("Model, \(ModelName.short(store.fresh.model))")
                 .popover(isPresented: $picking, arrowEdge: .bottom) { ModelPicker(talk: store.fresh) { picking = false } }
             }
+            if usable {
+                Button(action: choose) { ChoiceMark(selected: selected) }.buttonStyle(.plain).accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 54)
@@ -419,17 +421,6 @@ struct MindRow: View {
     private var detail: String {
         if provider.custom { return provider.url ?? "Your server" }
         return "Your API key is saved"
-    }
-}
-
-struct ChoiceMark: View {
-    let selected: Bool
-
-    var body: some View {
-        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-            .font(.system(size: 17))
-            .foregroundStyle(selected ? Theme.accent : Theme.faint)
-            .frame(width: 20)
     }
 }
 
@@ -485,12 +476,12 @@ struct NotesRow: View {
     var body: some View {
         Button(action: choose) {
             HStack(spacing: 13) {
-                ChoiceMark(selected: selected)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                     Text(detail).font(Theme.small).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength: 0)
+                ChoiceMark(selected: selected)
             }
             .padding(.horizontal, 16)
             .frame(height: 58)
@@ -515,13 +506,8 @@ struct PlacesChoice: View {
                 Toggle("Over any app", isOn: cheered(Bindable(store.quick).on)).labelsHidden().toggleStyle(.switch)
             }
             SettingsRow(title: "When you talk to me", detail: "The language you dictate in") {
-                Picker("Language", selection: $language) {
-                    Text("Polski").tag("pl-PL")
-                    Text("English").tag("en-US")
-                }
-                .labelsHidden()
-                .fixedSize()
-                .onChange(of: language) { _, value in Dictation.language = value }
+                PillPicker(title: "Language", items: ["pl-PL", "en-US"], chosen: $language) { $0 == "pl-PL" ? "Polski" : "English" }
+                    .onChange(of: language) { _, value in Dictation.language = value }
             }
         }
     }

@@ -37,7 +37,13 @@ pub struct Session {
     pub project: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub worktree: Option<Worktree>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub used: u64,
     pub messages: Vec<Msg>,
+}
+
+fn is_zero(count: &u64) -> bool {
+    *count == 0
 }
 
 #[derive(Deserialize, Clone, Debug)]
@@ -82,6 +88,7 @@ impl Session {
             members: Vec::new(),
             project: None,
             worktree: None,
+            used: 0,
             messages: Vec::new(),
         }
     }
@@ -100,6 +107,25 @@ impl Session {
         }
         self.updated = chrono::Utc::now().timestamp();
         self.store()
+    }
+
+    pub fn context(&self) -> (u64, bool) {
+        if self.used > 0 {
+            return (self.used, false);
+        }
+        let letters: usize = self
+            .messages
+            .iter()
+            .map(|msg| match msg {
+                Msg::User { text, note, .. } => text.len() + note.as_ref().map_or(0, String::len),
+                Msg::Assistant { text, calls, .. } => {
+                    let calls = calls.iter().map(|c| c.args.to_string().len());
+                    text.len() + calls.sum::<usize>()
+                }
+                Msg::Tools { results } => results.iter().map(|r| r.output.len()).sum(),
+            })
+            .sum();
+        (letters.div_ceil(4) as u64, true)
     }
 
     pub fn store(&self) -> Result<()> {

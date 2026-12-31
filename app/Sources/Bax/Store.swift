@@ -20,6 +20,7 @@ final class Item: Identifiable {
     var meeting: Meeting?
     var crew: Crew?
     var at: Int?
+    var retry = false
     @ObservationIgnored var arriving = false
 
     init(_ kind: Kind, text: String = "") {
@@ -119,6 +120,8 @@ final class Conversation: Identifiable {
     var effort: String
     var mode: Mode
     var used = 0
+    var guess = false
+    @ObservationIgnored var sent: Outgoing?
     var draft = ""
     var pictures: [Picture] = []
     var loaded = false
@@ -621,6 +624,9 @@ final class Store {
                 talk.title = history.title
                 talk.members = history.members
                 talk.updated = history.updated
+                talk.used = history.used ?? 0
+                talk.guess = history.guess ?? false
+                talk.changed = history.changed ?? []
                 talk.loaded = true
             }
         }
@@ -754,6 +760,7 @@ final class Store {
         let item = Item(.user, text: message.text)
         item.pictures = message.pictures.map(\.path)
         talk.items.append(item)
+        talk.sent = message
         begin(talk)
         if talk.title.isEmpty { talk.title = String(message.label.prefix(70)) }
         notifier.ask()
@@ -801,7 +808,35 @@ final class Store {
                 }
             } catch {
                 talk.running = false
-                talk.items.append(Item(.error, text: error.localizedDescription))
+                let item = Item(.error, text: error.localizedDescription)
+                item.retry = true
+                talk.items.append(item)
+            }
+        }
+    }
+
+    func retry(_ error: Item, in talk: Conversation) {
+        guard !talk.running, let failed = talk.items.lastIndex(where: { $0.id == error.id }),
+              let asked = talk.items[..<failed].lastIndex(where: { $0.kind == .user }) else { return }
+        let item = talk.items[asked]
+        guard item.peer == nil, talk.items[(asked + 1) ..< failed].allSatisfy({ $0.kind == .error }) else {
+            talk.items.removeAll { $0.id == error.id }
+            return deliver(Outgoing(text: "Continue"), to: talk)
+        }
+        var message = talk.sent ?? Outgoing(text: item.text)
+        message.text = item.text
+        Task {
+            await attempt {
+                message.pictures = item.pictures.compactMap { Picture(file: URL(fileURLWithPath: $0)) }
+                do {
+                    if let id = talk.id, let at = item.at { try await engine.run("rewind", ["session": id, "at": at, "files": false]) }
+                } catch {
+                    message.pictures.forEach { $0.discard() }
+                    throw error
+                }
+                guard !talk.running, let from = talk.items.firstIndex(where: { $0.id == item.id }) else { return }
+                talk.items.removeSubrange(from...)
+                deliver(message, to: talk)
             }
         }
     }
@@ -1339,6 +1374,7 @@ final class Store {
             talk.items.last { $0.kind == .user }?.at = event.at
         case "usage":
             talk.used = event.input ?? 0
+            talk.guess = false
         case "info":
             talk.items.append(Item(.info, text: event.text ?? ""))
         case "changed":
@@ -1461,7 +1497,9 @@ final class Store {
         talk.updated = Int(Date.now.timeIntervalSince1970) + 1
         if let last = talk.items.last(where: { $0.kind == .text }) { last.finished = .now }
         if let error = event.error {
-            talk.items.append(Item(.error, text: error))
+            let item = Item(.error, text: error)
+            item.retry = !talk.compacting && !talk.isGroup
+            talk.items.append(item)
         } else if event.stopped == true {
             talk.items.append(Item(.info, text: "Stopped"))
         }

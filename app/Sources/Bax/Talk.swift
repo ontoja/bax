@@ -354,11 +354,20 @@ struct ItemView: View {
         case .info:
             Text(item.text).font(Theme.small).foregroundStyle(Theme.muted)
         case .error:
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "exclamationmark.circle")
-                Text(item.text).textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 11) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "exclamationmark.circle")
+                    Text(item.text).textSelection(.enabled)
+                }
+                .foregroundStyle(Theme.removed)
+                if item.retry, !talk.running, talk.items.last(where: { $0.kind == .error || $0.kind == .user })?.id == item.id {
+                    HStack(spacing: 8) {
+                        Button("Try again") { store.retry(item, in: talk) }.buttonStyle(PillButton(prominent: true))
+                        Button("Open Settings") { store.showModels() }.buttonStyle(PillButton())
+                    }
+                    .padding(.leading, 23)
+                }
             }
-            .foregroundStyle(Theme.removed)
         }
     }
 

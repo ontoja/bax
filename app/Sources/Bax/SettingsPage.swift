@@ -111,37 +111,33 @@ struct SettingsPage: View {
     @Environment(Store.self) private var store
     @State private var query = ""
     @State private var spot: SettingsSpot?
-    @State private var wide = true
 
     var body: some View {
         VStack(spacing: 0) {
             Header {} trailing: {}
-            if wide {
-                HStack(alignment: .top, spacing: 0) {
-                    SettingsList(query: $query, open: open).frame(width: 232)
-                    pages
-                }
-            } else {
-                VStack(spacing: 14) {
-                    SettingsSearch(query: $query) { open(SettingsFind.matches(query).first) }
-                    if query.isEmpty {
-                        ScrollView(.horizontal) {
-                            PillTabs(items: SettingsTab.allCases, chosen: store.settingsTab, title: \.title) { store.settingsTab = $0 }.fixedSize()
+            GeometryReader { space in
+                if space.size.width >= 740 {
+                    HStack(alignment: .top, spacing: 0) {
+                        SettingsList(query: $query, open: open).frame(width: 232)
+                        pages
+                    }
+                } else {
+                    VStack(spacing: 0) {
+                        VStack(spacing: 14) {
+                            HStack(spacing: 10) {
+                                PillPicker(title: "Settings page", items: SettingsTab.allCases, chosen: Bindable(store).settingsTab, name: \.title)
+                                SearchField(prompt: "Search settings", text: $query) { open(SettingsFind.matches(query).first) }
+                            }
+                            if !query.isEmpty { SettingsFound(query: query, open: open) }
                         }
-                        .scrollIndicators(.never)
-                        .defaultScrollAnchor(anchor)
-                        .clipShape(.capsule)
-                    } else {
-                        SettingsFound(query: query, open: open)
+                        .padding(.horizontal, 28)
+                        .padding(.top, 8)
+                        pages
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                pages
             }
         }
         .font(Theme.body)
-        .onGeometryChange(for: Bool.self) { $0.size.width >= 740 } action: { wide = $0 }
         .task(id: spot) {
             guard spot != nil else { return }
             try? await Task.sleep(for: .seconds(2.2))
@@ -169,7 +165,7 @@ struct SettingsPage: View {
                     case .about: AboutSettings()
                     }
                 }
-                .frame(maxWidth: store.settingsTab == .usage ? 720 : 620, alignment: .leading)
+                .frame(maxWidth: 720, alignment: .leading)
                 .padding(.horizontal, 28)
                 .padding(.top, 22)
                 .padding(.bottom, 56)
@@ -183,11 +179,6 @@ struct SettingsPage: View {
                 reader.scrollTo(SettingsMark.id(spot.title), anchor: .center)
             }
         }
-    }
-
-    private var anchor: UnitPoint {
-        let at = SettingsTab.allCases.firstIndex(of: store.settingsTab) ?? 0
-        return UnitPoint(x: Double(at) / Double(SettingsTab.allCases.count - 1), y: 0.5)
     }
 
     private func open(_ found: SettingsSpot?) {
@@ -227,7 +218,7 @@ struct SettingsList: View {
                 .tracking(-0.4)
                 .padding(.leading, 8)
                 .accessibilityAddTraits(.isHeader)
-            SettingsSearch(query: $query) { open(SettingsFind.matches(query).first) }
+            SearchField(prompt: "Search settings", text: $query) { open(SettingsFind.matches(query).first) }
             ScrollView {
                 if query.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
@@ -259,29 +250,6 @@ struct SettingsList: View {
         }
         .buttonStyle(RowButton(selected: store.settingsTab == tab, radius: 11))
         .accessibilityAddTraits(store.settingsTab == tab ? .isSelected : [])
-    }
-}
-
-struct SettingsSearch: View {
-    @Binding var query: String
-    let submit: () -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(Theme.muted)
-            TextField("Search settings", text: $query)
-                .textFieldStyle(.plain)
-                .onSubmit(submit)
-                .onExitCommand { query = "" }
-            if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.faint) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Clear")
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 34)
-        .background(Theme.code, in: .capsule)
     }
 }
 

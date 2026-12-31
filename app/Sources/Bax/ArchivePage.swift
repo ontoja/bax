@@ -27,13 +27,9 @@ struct ArchivePage: View {
                     } else {
                         VStack(alignment: .leading, spacing: 14) {
                             HStack {
-                                Text("Archived").font(.system(size: 22, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                                SectionTitle("Archived")
                                 Spacer()
-                                TextField("Filter", text: $query)
-                                    .textFieldStyle(.plain)
-                                    .padding(.horizontal, 12)
-                                    .frame(width: 180, height: 28)
-                                    .background(Theme.code, in: .capsule)
+                                SearchField(prompt: "Search sessions", text: $query, small: true).frame(maxWidth: 200)
                             }
                             LazyVStack(spacing: 0) {
                                 ForEach(list) { ArchiveRow(session: $0) }
@@ -41,7 +37,7 @@ struct ArchivePage: View {
                         }
                     }
                 }
-                .frame(maxWidth: 780, alignment: .leading)
+                .frame(maxWidth: 940, alignment: .leading)
                 .padding(28)
                 .frame(maxWidth: .infinity)
             }

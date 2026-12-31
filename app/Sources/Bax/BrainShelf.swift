@@ -15,7 +15,7 @@ struct BookPlan: Equatable {
         let board: CGRect
     }
 
-    static let top: CGFloat = 112
+    static let top: CGFloat = 124
     static let board: CGFloat = 24
     private static let side: CGFloat = 20
     private static let wall: CGFloat = 8
@@ -89,6 +89,7 @@ struct BrainShelf: View {
     @Environment(Store.self) private var store
     let notes: [Note]
     let lit: Set<String>?
+    var lists = false
 
     private var latest: [Note] { Array(notes.sorted { $0.updated > $1.updated }.prefix(6)) }
 
@@ -99,10 +100,16 @@ struct BrainShelf: View {
                 BookHero(notes: notes, lit: lit) { store.openNote($0.path) }
                 if !latest.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Latest").font(.system(size: 22, weight: .semibold))
+                        SectionTitle("Latest")
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 14, alignment: .top)], alignment: .leading, spacing: 14) {
                             ForEach(latest) { note in NoteCard(note: note, slot: BookPlan.slot(of: note, in: notes)) { store.openNote(note.path) } }
                         }
+                    }
+                }
+                if lists, notes.count > latest.count {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionTitle("All notes")
+                        NoteRows(notes: notes).padding(.horizontal, -10)
                     }
                 }
             }

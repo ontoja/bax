@@ -42,13 +42,7 @@ struct FreeSettings: View {
                 Text("Limits were checked in December 2026 and can change.")
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 9) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
-                    TextField("Search providers", text: $query).textFieldStyle(.plain)
-                }
-                .padding(.horizontal, 14)
-                .frame(height: 38)
-                .background(Theme.code, in: .capsule)
+                SearchField(prompt: "Search providers", text: $query)
             }
             .modifier(Arrival(shown: arrived, order: 0))
             ForEach(FreeGroup.allCases) { group in

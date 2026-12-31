@@ -61,10 +61,10 @@ final class Shell: Identifiable, LocalProcessTerminalViewDelegate {
             ? [0x3B3B3B, 0xE98B8E, 0x4CC26B, 0xD9A23B, 0x6AA5F0, 0xB79AF2, 0x4FBFC4, 0xD6D6D6, 0x7A7A7A, 0xF2A5A7, 0x7AD592, 0xE9BE6B, 0x92BEF6, 0xCDB8F7, 0x7FD5D9, 0xF1F1F1]
             : [0x1A1A1A, 0xC0353A, 0x1A7F37, 0x9A6100, 0x2566B8, 0x6A4CB8, 0x11757A, 0x6B6B70, 0x55555A, 0xD0494E, 0x2B9A4B, 0xB87A12, 0x3A7FD8, 0x8466D2, 0x1F8F95, 0x1A1A1A]
         view.installColors(shades.map { SwiftTerm.Color(red8: UInt16($0 >> 16 & 0xFF), green8: UInt16($0 >> 8 & 0xFF), blue8: UInt16($0 & 0xFF)) })
-        view.nativeBackgroundColor = NSColor(hex: dark ? 0x181818 : 0xFFFFFF)
-        view.nativeForegroundColor = NSColor(hex: dark ? 0xF1F1F1 : 0x1A1A1A)
+        view.nativeBackgroundColor = NSColor(hex: dark ? 0x202024 : 0xFFFFFF)
+        view.nativeForegroundColor = NSColor(hex: dark ? 0xECEAF0 : 0x1B1920)
         view.caretColor = NSColor(hex: dark ? 0xA08BE8 : 0x6A4FC0)
-        view.selectedTextBackgroundColor = NSColor(hex: dark ? 0x4A4A4E : 0xD5DCEB)
+        view.selectedTextBackgroundColor = NSColor(hex: dark ? 0x4A4659 : 0xDCD6F0)
     }
 
     var words: String {

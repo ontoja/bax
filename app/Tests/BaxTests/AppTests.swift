@@ -180,6 +180,49 @@ struct AppTests {
         await rig.close()
     }
 
+    @Test func aFailedMessageCanBeSentAgain() async throws {
+        let rig = try await Rig()
+        let store = rig.store
+        store.fresh.cwd = rig.home.appending(path: "work").path
+        store.fresh.draft = "Break once"
+        let talk = store.fresh
+        store.send(talk)
+        try await rig.wait("the error") { !talk.running && talk.items.contains { $0.kind == .error } }
+        let error = try #require(talk.items.last)
+        #expect(error.retry)
+        store.retry(error, in: talk)
+        try await rig.wait("a reply") { !talk.running && talk.items.contains { $0.kind == .text } }
+        #expect(talk.items.count { $0.kind == .user } == 1)
+        #expect(!talk.items.contains { $0.kind == .error })
+        let last = try #require(rig.model.heard.all.last)
+        #expect(last.components(separatedBy: "Break once").count == 2)
+        await rig.close()
+    }
+
+    @Test func anOldConversationKnowsItsFilesAndSize() async throws {
+        let rig = try await Rig()
+        let store = rig.store
+        let work = rig.home.appending(path: "work").path
+        func write(_ name: String, _ value: Any) throws {
+            let file = rig.home.appending(path: name)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONSerialization.data(withJSONObject: value).write(to: file)
+        }
+        let messages = [["role": "user", "text": "Fix the total"], ["role": "assistant", "text": "Done."]]
+        try write("sessions/old.json", ["id": "old", "cwd": work, "model": "s/m1", "title": "Old one", "updated": 1_700_000_000, "used": 4200, "messages": messages])
+        try write("checkpoints/old.jsonl", ["at": 0, "files": [["path": "\(work)/shop.ts", "name": "shop.ts", "old": "a\nb\n", "new": "a\nc\nd\n"]]])
+        await store.refreshSessions()
+        store.open("old")
+        let talk = store.current
+        try await rig.wait("the conversation") { talk.loaded }
+        #expect(talk.used == 4200)
+        #expect(!talk.guess)
+        #expect(talk.changed.map(\.name) == ["shop.ts"])
+        #expect(talk.changed.first?.added == 2)
+        #expect(talk.changed.first?.removed == 1)
+        await rig.close()
+    }
+
     @Test(arguments: [false, true]) func everyPageDraws(dark: Bool) async throws {
         let rig = try await Rig()
         let store = rig.store

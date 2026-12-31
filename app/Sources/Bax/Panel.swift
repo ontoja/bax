@@ -82,7 +82,8 @@ struct DetailPanel: View {
 
     private var context: String {
         let part = min(Double(talk.used) / Double(store.limit), 1)
-        return talk.used == 0 ? "empty" : part.formatted(.percent.precision(.fractionLength(0)))
+        let share = part < 0.01 ? "under 1%" : part.formatted(.percent.precision(.fractionLength(0)))
+        return talk.used == 0 ? "empty" : talk.guess ? "about \(share)".replacing("about under", with: "under") : share
     }
 
     private var serverCount: String {

@@ -37,7 +37,7 @@ struct ModelPage: View {
                         ModelFacts(size: size)
                     }
                 }
-                .frame(maxWidth: 820, alignment: .leading)
+                .frame(maxWidth: 940, alignment: .leading)
                 .padding(28)
                 .frame(maxWidth: .infinity)
             }

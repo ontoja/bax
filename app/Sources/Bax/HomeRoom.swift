@@ -77,7 +77,7 @@ struct HomeRoom: View {
         let target = target(plan)
         ZStack(alignment: .bottomLeading) {
             floor
-            if width > 150 * pixel {
+            if width > 150 * pixel, plan.stand(.sofa) - CGFloat(greeting.count) * 5.6 - 20 > plan.left(plan.things.first ?? .sofa) + CGFloat(HomeWindow.width + 1) * pixel {
                 HomeWindow(pixel: pixel).offset(x: plan.left(plan.things.first ?? .sofa) + pixel, y: -39 * pixel)
             }
             ForEach(plan.things) { thing in

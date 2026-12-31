@@ -151,7 +151,7 @@ struct ProjectPage: View {
                         }
                     }
                 }
-                .frame(maxWidth: 860, alignment: .leading)
+                .frame(maxWidth: 940, alignment: .leading)
                 .padding(28)
                 .frame(maxWidth: .infinity)
             }
@@ -171,7 +171,7 @@ struct ProjectPage: View {
     private var conversations: some View {
         let list = store.sessions.filter { $0.project == project.id }
         return VStack(alignment: .leading, spacing: 6) {
-            Text("Conversations").font(.system(size: 17, weight: .semibold)).padding(.bottom, 4)
+            SectionTitle("Conversations").padding(.bottom, 4)
             if list.isEmpty {
                 Text("Start one above, or move one here from the list on the left with right click.").font(Theme.small).foregroundStyle(Theme.muted)
             }
@@ -183,7 +183,7 @@ struct ProjectPage: View {
     private var sources: some View {
         VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Instructions").font(.system(size: 17, weight: .semibold))
+                SectionTitle("Instructions")
                 TextField("What should bax always know or do here?", text: $instructions, axis: .vertical)
                     .textFieldStyle(.plain)
                     .lineLimit(4...16)
@@ -192,7 +192,7 @@ struct ProjectPage: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Files").font(.system(size: 17, weight: .semibold))
+                    SectionTitle("Files")
                     Spacer()
                     Button("Add") { store.chooseProjectFiles(project) }.buttonStyle(PillButton())
                 }
@@ -222,7 +222,7 @@ struct ProjectPage: View {
                 return true
             } isTargeted: { targeted = $0 }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Folder").font(.system(size: 17, weight: .semibold))
+                SectionTitle("Folder")
                 HStack(spacing: 8) {
                     Text(project.folder.map { ($0 as NSString).abbreviatingWithTildeInPath } ?? "No folder, new conversations are chats").foregroundStyle(Theme.muted).lineLimit(2)
                     Spacer(minLength: 4)

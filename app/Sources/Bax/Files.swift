@@ -266,14 +266,10 @@ struct FileTree: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TextField("Find a file", text: $desk.query)
-                .textFieldStyle(.plain)
-                .font(Theme.small)
-                .padding(.horizontal, 12)
-                .frame(height: 28)
-                .background(Theme.code, in: .capsule)
-                .padding(8)
-                .onSubmit { if let first = desk.found.first { desk.show("\(desk.root)/\(first)") } }
+            SearchField(prompt: "Search files", text: $desk.query, small: true) {
+                if let first = desk.found.first { desk.show("\(desk.root)/\(first)") }
+            }
+            .padding(8)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 1) {
                     if desk.query.isEmpty {

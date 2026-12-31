@@ -192,59 +192,69 @@ struct ChoreEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            SheetTitle(title: draft.id.isEmpty ? "New task" : "Edit task", detail: "bax starts it on its own, in a new conversation.")
+                .padding(.horizontal, 24)
+                .padding(.top, 22)
             Form {
                 Section {
                     TextField("Name", text: $draft.name, prompt: Text("Morning review"))
                     TextField("What to do", text: $draft.prompt, prompt: Text("Check what changed in the repo since yesterday and sum it up"), axis: .vertical).lineLimit(3...8)
                 }
                 Section {
-                    Picker("Repeat", selection: $draft.repeat) { ForEach(Repeat.allCases) { Text($0.title).tag($0) } }
+                    LabeledContent("Repeat") { PillPicker(title: "Repeat", items: Repeat.allCases, chosen: $draft.repeat, name: \.title) }
                     if draft.repeat == .weekly {
-                        Picker("Day", selection: $draft.day) {
-                            ForEach(0..<7, id: \.self) { Text(Calendar.current.weekdaySymbols[($0 + 1) % 7]).tag($0) }
+                        LabeledContent("Day") {
+                            PillPicker(title: "Day", items: Array(0 ..< 7), chosen: $draft.day) { Calendar.current.weekdaySymbols[($0 + 1) % 7] }
                         }
                     }
                     if draft.repeat == .hourly {
-                        Picker("Minute", selection: minute) { ForEach(minutes, id: \.self) { Text(":" + String(format: "%02d", $0)).tag($0) } }
+                        LabeledContent("Minute") { PillPicker(title: "Minute", items: minutes, chosen: minute) { ":" + String(format: "%02d", $0) } }
                     } else {
                         DatePicker(draft.repeat == .once ? "When" : "Time", selection: $moment, displayedComponents: draft.repeat == .once ? [.date, .hourAndMinute] : .hourAndMinute)
                     }
                 }
                 Section {
-                    Picker("Where", selection: $draft.chat) {
-                        Text("Chat").tag(true)
-                        Text("Folder").tag(false)
-                    }
+                    LabeledContent("Where") { PillPicker(title: "Where", items: [true, false], chosen: $draft.chat) { $0 ? "Chat" : "Folder" } }
                     if !draft.chat {
                         LabeledContent("Folder") {
                             HStack {
                                 Text(draft.cwd.isEmpty ? "None" : URL(fileURLWithPath: draft.cwd).lastPathComponent).foregroundStyle(Theme.muted).help(draft.cwd)
-                                Button("Choose…", action: choose)
+                                Button("Choose…", action: choose).buttonStyle(PillButton())
                             }
                         }
                         Toggle("Work in a separate git worktree", isOn: $draft.worktree)
-                        Picker("Permissions", selection: $draft.mode) { ForEach(Mode.allCases) { Text($0.title).tag($0.rawValue) } }
+                        LabeledContent("Permissions") {
+                            PillPicker(title: "Permissions", items: Mode.allCases.map(\.rawValue), chosen: $draft.mode) { Mode(rawValue: $0)?.title ?? $0 }
+                        }
                         Text(draft.mode == "auto" ? "Nothing asks you, also when you are away. Choose this only for tasks you trust." : "When bax needs your OK, it waits and sends a notification.")
                             .font(Theme.small)
                             .foregroundStyle(Theme.muted)
                     }
                     if !store.projects.isEmpty {
-                        Picker("Project", selection: $draft.project) {
-                            Text("None").tag(String?.none)
-                            ForEach(store.projects) { Text($0.name).tag(Optional($0.id)) }
+                        LabeledContent("Project") {
+                            PillPicker(title: "Project", items: [nil] + store.projects.map { Optional($0.id) }, chosen: $draft.project) { id in
+                                store.projects.first { $0.id == id }?.name ?? "None"
+                            }
                         }
                     }
-                    Picker("Model", selection: $draft.model) {
-                        if !known.contains(draft.model) { Text(ModelName.short(draft.model)).tag(draft.model) }
-                        ForEach(store.models) { list in
-                            Section(list.provider) {
-                                ForEach(list.models, id: \.self) { Text(ModelName.short("\(list.provider)/\($0)")).tag("\(list.provider)/\($0)") }
+                    LabeledContent("Model") {
+                        PillMenu(title: "Model", shown: ModelName.short(draft.model)) {
+                            Picker("Model", selection: $draft.model) {
+                                if !known.contains(draft.model) { Text(ModelName.short(draft.model)).tag(draft.model) }
+                                ForEach(store.models) { list in
+                                    Section(list.provider) {
+                                        ForEach(list.models, id: \.self) { Text(ModelName.short("\(list.provider)/\($0)")).tag("\(list.provider)/\($0)") }
+                                    }
+                                }
                             }
+                            .pickerStyle(.inline)
+                            .labelsHidden()
                         }
                     }
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
             SheetFooter(problem: problem, confirm: "Save task", close: close, action: save)
         }
         .frame(width: 560, height: 620)

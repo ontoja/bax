@@ -382,9 +382,7 @@ struct ComputerSettings: View {
                 let on = store.hello?.computer == ask.rawValue
                 Button { store.configure(["computer": ask.rawValue]) } label: {
                     SettingsRow(title: ask.title, detail: ask.detail) {
-                        Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 17))
-                            .foregroundStyle(on ? Theme.accent : Theme.faint)
+                        ChoiceMark(selected: on)
                     }
                     .contentShape(.rect)
                 }

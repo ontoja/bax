@@ -61,13 +61,9 @@ struct ArtifactsPage: View {
                     } else {
                         VStack(alignment: .leading, spacing: 14) {
                             HStack {
-                                Text("Yours").font(.system(size: 22, weight: .semibold))
+                                SectionTitle("Yours")
                                 Spacer()
-                                TextField("Filter", text: $query)
-                                    .textFieldStyle(.plain)
-                                    .padding(.horizontal, 12)
-                                    .frame(width: 180, height: 28)
-                                    .background(Theme.code, in: .capsule)
+                                SearchField(prompt: "Search by name", text: $query, small: true).frame(maxWidth: 200)
                             }
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 18, alignment: .top)], alignment: .leading, spacing: 22) {
                                 ForEach(shown) { artifact in
@@ -120,10 +116,12 @@ struct ArtifactTile: View {
                     .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(hovering ? Theme.accent : Theme.border) }
                     .offset(y: hovering ? -4 : 0)
                     .animation(still ? nil : .bouncy(duration: 0.3), value: hovering)
-                HStack(spacing: 7) {
-                    Image(systemName: artifact.symbol).font(.system(size: 11)).foregroundStyle(Theme.muted)
-                    Text(artifact.title).lineLimit(1)
-                    Spacer(minLength: 4)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 7) {
+                        Image(systemName: artifact.symbol).font(.system(size: 11)).foregroundStyle(Theme.muted)
+                        Text(artifact.title).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
                     Text(Date(timeIntervalSince1970: TimeInterval(artifact.updated)), format: .relative(presentation: .named))
                         .font(Theme.small)
                         .foregroundStyle(Theme.muted)

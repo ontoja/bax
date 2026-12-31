@@ -179,7 +179,14 @@ nonisolated final class FakeModel: @unchecked Sendable {
                 body = #"{"data":[{"id":"m1"},{"id":"m2"}]}"#
             } else {
                 let request = Data(all[split.upperBound...])
-                heard.add(String(decoding: request, as: UTF8.self))
+                let text = String(decoding: request, as: UTF8.self)
+                let fails = text.contains("Break once") && !heard.all.contains { $0.contains("Break once") }
+                heard.add(text)
+                if fails {
+                    let answer = "HTTP/1.1 401 Unauthorized\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+                    connection.send(content: Data(answer.utf8), completion: .contentProcessed { _ in connection.cancel() })
+                    return
+                }
                 let first = reply(to: request)
                 body = """
                 data: \(first)

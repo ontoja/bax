@@ -81,7 +81,7 @@ struct ShelfPage: View {
     @ViewBuilder private func cards(_ title: String, _ families: [ShelfFamily]) -> some View {
         if !families.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                Text(title).font(.system(size: 21, weight: .semibold)).accessibilityAddTraits(.isHeader)
+                SectionTitle(title)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 268), spacing: 14, alignment: .top)], spacing: 14) {
                     ForEach(families) { ShelfCard(family: $0) }
                 }
@@ -94,13 +94,7 @@ struct ShelfPage: View {
     }
 
     private var search: some View {
-        HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
-            TextField("Search models", text: $query).textFieldStyle(.plain)
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 34)
-        .background(Theme.code, in: .capsule)
+        SearchField(prompt: "Search models", text: $query)
     }
 
     private func intro(_ shelf: Shelf) -> String {

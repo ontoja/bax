@@ -78,13 +78,9 @@ struct GeneralSettings: View {
         }
         SettingsGroup(title: "Conversations") {
             SettingsRow(title: "Compact long conversations", detail: "Older messages are replaced with a summary") {
-                Picker("Compact long conversations", selection: Binding(
+                PillPicker(title: "Compact long conversations", items: limits, chosen: Binding(
                     get: { store.hello?.compactAt ?? 150_000 }, set: { store.configure(["compact_at": $0]) }
-                )) {
-                    ForEach(limits, id: \.self) { Text($0 == 0 ? "Never" : "At \($0.formatted()) tokens").tag($0) }
-                }
-                .labelsHidden()
-                .fixedSize()
+                )) { $0 == 0 ? "Never" : "At \($0.formatted()) tokens" }
             }
             SettingsRow(title: "Suggest the next message", detail: "After a reply, press Tab to use it. Takes a little of your limits") {
                 Toggle("Suggest the next message", isOn: Binding(get: { store.hello?.suggest ?? true }, set: { store.configure(["suggest": $0]) }))
@@ -108,13 +104,8 @@ struct SpeechSettings: View {
     var body: some View {
         SettingsGroup(title: "Dictation", note: "Speech is recognized on this Mac.") {
             SettingsRow(title: "Dictation language", detail: "What you speak when you press the microphone") {
-                Picker("Dictation language", selection: $language) {
-                    Text("Polski").tag("pl-PL")
-                    Text("English").tag("en-US")
-                }
-                .labelsHidden()
-                .fixedSize()
-                .onChange(of: language) { _, value in Dictation.language = value }
+                PillPicker(title: "Dictation language", items: ["pl-PL", "en-US"], chosen: $language) { $0 == "pl-PL" ? "Polski" : "English" }
+                    .onChange(of: language) { _, value in Dictation.language = value }
             }
         }
         VoiceSettings()
@@ -212,8 +203,7 @@ struct LookPreview: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let dark = scheme == .dark
-        let line = dark ? Color(white: 0.38) : Color(white: 0.78)
+        let line = Theme.faint.opacity(scheme == .dark ? 0.6 : 0.5)
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach([26, 34, 22], id: \.self) { Capsule().fill(line).frame(width: $0, height: 4) }
@@ -221,7 +211,7 @@ struct LookPreview: View {
             }
             .padding(10)
             .frame(width: 54, alignment: .leading)
-            .background(dark ? Color(white: 0.15) : Color(white: 0.955))
+            .background(Theme.sidebar)
             VStack(alignment: .trailing, spacing: 8) {
                 Capsule().fill(line).frame(width: 38, height: 10)
                 VStack(alignment: .leading, spacing: 5) {
@@ -230,7 +220,7 @@ struct LookPreview: View {
                 }
                 Spacer(minLength: 0)
                 RoundedRectangle(cornerRadius: 6)
-                    .fill(dark ? Color(white: 0.19) : Color(white: 0.955))
+                    .fill(Theme.raised)
                     .frame(height: 20)
                     .overlay(alignment: .trailing) {
                         Circle().fill(Theme.accent).frame(width: 10, height: 10).padding(.trailing, 6)
@@ -238,7 +228,7 @@ struct LookPreview: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity)
-            .background(dark ? Color(white: 0.094) : .white)
+            .background(Theme.main)
         }
     }
 }
@@ -260,10 +250,7 @@ struct ModeRow: View {
                     Text(mode.about).font(Theme.small).foregroundStyle(Theme.muted)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
-                    .opacity(selected ? 1 : 0)
+                ChoiceMark(selected: selected)
             }
             .padding(.horizontal, 16)
             .frame(height: 54)
@@ -327,7 +314,7 @@ struct ModelSettings: View {
     var body: some View {
         DefaultModel()
         SettingsShelf(title: "API keys", note: "Keys are stored in the macOS keychain and shared with bax in the terminal.") {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 2), spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 12)], spacing: 12) {
                 ForEach(store.providers.filter { !$0.custom && !$0.extra }) { provider in
                     KeyCard(provider: provider) { connecting = provider }
                 }
@@ -514,14 +501,15 @@ struct AboutSettings: View {
     @Environment(Store.self) private var store
 
     private let shortcuts = [
-        ("New session", "⌘N"), ("Search", "⌘K"), ("Switch permission mode", "⇧Tab"),
-        ("New line in a message", "⇧Return"), ("Stop bax", "Esc"),
-        ("Show or hide the sidebar", "⌃⌘S"), ("Show or hide the panel", "⌥⌘P"),
+        ("New session", "⌘N"), ("Search everything", "⌘K"), ("Find in this conversation", "⌘F"), ("Next or previous match", "⌘G, ⇧⌘G"),
+        ("Switch permission mode", "⇧Tab"), ("New line in a message", "⇧Return"), ("Stop bax", "Esc"), ("Side chat", "⌘;"),
+        ("Terminal", "⌃`"), ("Files", "⇧⌘F"), ("Changes", "⇧⌘D"),
+        ("Show or hide the sidebar", "⌃⌘S"), ("Show or hide the panel", "⌥⌘P"), ("Back or forward", "⌘[, ⌘]"), ("Settings", "⌘,"),
     ]
 
     var body: some View {
         HStack(spacing: 20) {
-            GhostPerch(pixel: 4, pointer: nil, draft: "").padding(.top, 14)
+            GhostPerch(pixel: 4, pointer: nil, draft: "").padding(.top, 30)
             VStack(alignment: .leading, spacing: 4) {
                 Text("bax").font(.system(size: 28, weight: .semibold)).tracking(-0.4)
                 Text("Version \(store.hello?.version ?? "")").foregroundStyle(Theme.muted)

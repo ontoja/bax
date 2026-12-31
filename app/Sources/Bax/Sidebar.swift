@@ -35,13 +35,17 @@ struct PageStrip: View {
     @Environment(Store.self) private var store
 
     var body: some View {
-        HStack(spacing: 0) {
-            StripButton(symbol: "square.stack", title: "Projects", selected: store.inProjects) { store.go(.projects) }
-            StripButton(symbol: "books.vertical", title: "Brain", selected: store.route == .brain) { store.go(.brain) }
-            StripButton(symbol: "powerplug", title: "Plugs", selected: store.route == .servers) { store.go(.servers) }
-            StripButton(symbol: "paintbrush.pointed", title: "Creations", selected: store.route == .artifacts) { store.go(.artifacts) }
-            StripButton(symbol: "shippingbox", title: "Model Library", selected: inShelf) { store.go(.shelf) }
-            MoreButton()
+        Grid(horizontalSpacing: 2, verticalSpacing: 2) {
+            GridRow {
+                StripButton(symbol: "square.stack", title: "Projects", selected: store.inProjects) { store.go(.projects) }
+                StripButton(symbol: "books.vertical", title: "Brain", selected: store.route == .brain) { store.go(.brain) }
+                StripButton(symbol: "powerplug", title: "MCP", selected: store.route == .servers) { store.go(.servers) }
+            }
+            GridRow {
+                StripButton(symbol: "paintbrush.pointed", title: "Creations", selected: store.route == .artifacts) { store.go(.artifacts) }
+                StripButton(symbol: "shippingbox", title: "Model library", selected: inShelf) { store.go(.shelf) }
+                MoreButton()
+            }
         }
     }
 
@@ -58,25 +62,31 @@ struct StripButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { StripIcon(symbol: symbol, selected: selected) }
-            .buttonStyle(RowButton(selected: selected))
-            .help(title)
-            .accessibilityLabel(title)
+        Button(action: action) { StripTile(symbol: symbol, title: title, selected: selected) }
+            .buttonStyle(RowButton(selected: selected, radius: 10))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-struct StripIcon: View {
+struct StripTile: View {
     let symbol: String
+    let title: String
     let selected: Bool
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 14.5))
-            .foregroundStyle(selected ? Theme.accent : Theme.muted)
-            .frame(maxWidth: .infinity)
-            .frame(height: 32)
-            .contentShape(.rect)
+        VStack(spacing: 4) {
+            Image(systemName: symbol)
+                .font(.system(size: 14.5))
+                .foregroundStyle(selected ? Theme.accent : Theme.muted)
+                .frame(height: 18)
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(selected ? Theme.text : Theme.muted)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 50)
+        .contentShape(.rect)
     }
 }
 
@@ -107,9 +117,9 @@ struct MoreButton: View {
 
     var body: some View {
         let pages: [(Route, String, String)] = [
-            (.tasks, "Scheduled", "clock"), (.commands, "Skills and Commands", "command"), (.archive, "Archive", "archivebox"),
+            (.tasks, "Scheduled", "clock"), (.commands, "Skills", "command"), (.archive, "Archive", "archivebox"),
         ]
-        let selected = pages.contains { $0.0 == store.route }
+        let open = pages.first { $0.0 == store.route }
         Menu {
             ForEach(pages, id: \.0) { page in
                 Button(page.1, systemImage: page.2) { store.go(page.0) }
@@ -119,13 +129,12 @@ struct MoreButton: View {
                 store.go(.settings)
             }
         } label: {
-            StripIcon(symbol: "ellipsis", selected: selected)
+            StripTile(symbol: open?.2 ?? "ellipsis", title: open?.1 ?? "More", selected: open != nil)
         }
         .menuStyle(.button)
-        .buttonStyle(RowButton(selected: selected))
+        .buttonStyle(RowButton(selected: open != nil, radius: 10))
         .menuIndicator(.hidden)
-        .help("More")
-        .accessibilityLabel("More")
+        .accessibilityLabel(open.map { "More, \($0.1)" } ?? "More")
     }
 }
 

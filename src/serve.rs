@@ -76,6 +76,12 @@ struct Edited {
     path: PathBuf,
     name: String,
     old: Option<String>,
+    end: End,
+}
+
+enum End {
+    Now,
+    Was(Option<String>),
 }
 
 struct Undo {
@@ -203,7 +209,20 @@ impl Server {
             "sessions" => blocking(|| Ok(json!(sessions()))).await,
             "open" => {
                 let id = text(params, "session")?.to_string();
-                blocking(move || Ok(history(&Session::load(&id)?))).await
+                let talk = self.live(&id);
+                blocking(move || {
+                    let session = Session::load(&id)?;
+                    let mut body = history(&session);
+                    let (used, guess) = session.context();
+                    body["used"] = json!(used);
+                    body["guess"] = json!(guess);
+                    body["changed"] = match talk {
+                        Some(talk) => changes(&lock(&talk.edited), false),
+                        None => changes(&edited(&id), false),
+                    };
+                    Ok(body)
+                })
+                .await
             }
             "send" => match params["session"].as_str().filter(|id| group::is_group(id)) {
                 Some(id) => self.say_in_group(id, params),
@@ -291,10 +310,13 @@ impl Server {
                 Ok(json!(session))
             }
             "changes" => {
-                let Some(talk) = self.live(text(params, "session")?) else {
-                    return Ok(json!([]));
-                };
-                blocking(move || Ok(changes(&lock(&talk.edited), true))).await
+                let id = text(params, "session")?.to_string();
+                let talk = self.live(&id);
+                blocking(move || match talk {
+                    Some(talk) => Ok(changes(&lock(&talk.edited), true)),
+                    None => Ok(changes(&edited(&id), true)),
+                })
+                .await
             }
             "uncommitted" => {
                 let cwd = folder(params);
@@ -884,7 +906,7 @@ impl Server {
             asking: AtomicBool::new(false),
             busy: AtomicBool::new(false),
             cancel: Mutex::default(),
-            edited: Mutex::default(),
+            edited: Mutex::new(edited(&session.id)),
             undo: Mutex::default(),
         });
         lock(&self.talks).insert(session.id.clone(), talk.clone());
@@ -1747,13 +1769,26 @@ fn flush(server: &Server, id: &str, said: &mut String, thought: &mut String) {
 }
 
 fn remember(list: &mut Vec<Edited>, path: &Path, name: &str, old: Option<String>) {
-    if !list.iter().any(|e| e.path == path) {
-        list.push(Edited {
+    match list.iter_mut().find(|e| e.path == path) {
+        Some(known) => known.end = End::Now,
+        None => list.push(Edited {
             path: path.to_path_buf(),
             name: name.to_string(),
             old,
-        });
+            end: End::Now,
+        }),
     }
+}
+
+fn edited(session: &str) -> Vec<Edited> {
+    let kept = rewind::edits(session).into_iter();
+    kept.map(|k| Edited {
+        path: k.path,
+        name: k.name,
+        old: k.old,
+        end: End::Was(k.new),
+    })
+    .collect()
 }
 
 fn usage_json(usage: Usage) -> Value {
@@ -1899,9 +1934,14 @@ fn members(args: &Value, output: &str, chat: bool) -> Value {
     )
 }
 
-fn change(path: &Path, name: &str, old: Option<&str>, full: bool) -> Option<Value> {
-    let now = std::fs::read_to_string(path);
-    let gone = now.is_err();
+fn change(
+    path: &Path,
+    name: &str,
+    old: Option<&str>,
+    now: Option<String>,
+    full: bool,
+) -> Option<Value> {
+    let gone = now.is_none();
     let (lines, added, removed) = tools::diff(old.unwrap_or_default(), &now.unwrap_or_default());
     let same = lines.is_empty() && !gone && old.is_some();
     if same || (gone && old.is_none()) {
@@ -1918,7 +1958,13 @@ fn change(path: &Path, name: &str, old: Option<&str>, full: bool) -> Option<Valu
 
 fn changes(list: &[Edited], full: bool) -> Value {
     list.iter()
-        .filter_map(|e| change(&e.path, &e.name, e.old.as_deref(), full))
+        .filter_map(|e| {
+            let now = match &e.end {
+                End::Now => std::fs::read_to_string(&e.path).ok(),
+                End::Was(text) => text.clone(),
+            };
+            change(&e.path, &e.name, e.old.as_deref(), now, full)
+        })
         .collect()
 }
 
@@ -1956,7 +2002,8 @@ fn uncommitted(cwd: &Path) -> Result<Value> {
         let binary = path.exists() && std::fs::read_to_string(&path).is_err();
         match text {
             Some(text) if !large && !binary => {
-                found.extend(change(&path, name, old.as_ref().map(|_| &*text), true));
+                let now = std::fs::read_to_string(&path).ok();
+                found.extend(change(&path, name, old.as_ref().map(|_| &*text), now, true));
             }
             _ => found.push(json!({"path": path, "name": name, "added": 0, "removed": 0,
                 "created": old.is_none(), "gone": !path.exists(), "lines": [], "more": 0})),
@@ -1998,6 +2045,12 @@ fn go_back(agent: &mut Agent, talk: &Talk, at: usize, files: bool) -> Result<Val
         rewind::restore(&plan.back)?;
     }
     let gone = agent.rewind(at)?;
+    for entry in lock(&talk.edited).iter_mut() {
+        let back = plan.back.iter().any(|k| k.path == entry.path);
+        if back || plan.later.contains(&entry.name) {
+            entry.end = End::Now;
+        }
+    }
     rewind::cut(&id, at)?;
     let pictures: Vec<String> = all_pictures(&gone).into_iter().cloned().collect();
     discard(&pictures);
@@ -2576,6 +2629,32 @@ fn artifacts(method: &str, params: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_old_edit_shows_what_was_written_until_the_file_is_edited_again() {
+        let path = PathBuf::from("/nowhere/bax/shop.ts");
+        let mut list = vec![Edited {
+            path: path.clone(),
+            name: "shop.ts".into(),
+            old: Some("a\nb\n".into()),
+            end: End::Was(Some("a\nc\n".into())),
+        }];
+        let shown = changes(&list, false);
+        assert_eq!(shown[0]["added"], 1);
+        assert_eq!(shown[0]["removed"], 1);
+        remember(&mut list, &path, "shop.ts", Some("a\nc\n".into()));
+        assert!(matches!(list[0].end, End::Now));
+        assert_eq!(list[0].old.as_deref(), Some("a\nb\n"));
+    }
+
+    #[test]
+    fn a_session_guesses_its_size_only_when_it_was_never_counted() {
+        let mut session = Session::new("/tmp".into(), "s/m".into());
+        session.messages = vec![Msg::user("x".repeat(400))];
+        assert_eq!(session.context(), (100, true));
+        session.used = 7;
+        assert_eq!(session.context(), (7, false));
+    }
 
     #[test]
     fn a_peek_shows_the_end_or_the_place_that_was_found() {

@@ -19,7 +19,7 @@ struct Palette: View {
         let row = rows.indices.contains(at) ? rows[at] : nil
         GeometryReader { space in
             let wide = space.size.width >= 800
-            let size = CGSize(width: min(space.size.width - 48, wide ? 880 : 600), height: min(space.size.height - 130, 560))
+            let size = CGSize(width: min(space.size.width - 48, wide ? 880 : 600), height: min(space.size.height - 150, 560))
             ZStack(alignment: .top) {
                 Color.black.opacity(0.32).onTapGesture(perform: close)
                 VStack(spacing: 0) {
@@ -62,7 +62,7 @@ struct Palette: View {
                 }
                 .scaleEffect(landed || still ? 1 : 0.95, anchor: .top)
                 .offset(y: landed || still ? 0 : -18)
-                .padding(.top, max((space.size.height - size.height) / 2 - 62, 16))
+                .padding(.top, max((space.size.height - size.height) / 2 - 62, 40))
             }
         }
         .onAppear {

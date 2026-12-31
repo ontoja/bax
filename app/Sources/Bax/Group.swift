@@ -229,9 +229,7 @@ struct GroupSheet: View {
                         let on = chosen.contains(session.id)
                         Button { toggle(session.id) } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(size: 16))
-                                    .foregroundStyle(on ? Theme.accent : Theme.faint)
+                                ChoiceMark(selected: on)
                                 Text(session.title.isEmpty ? "Untitled" : session.title).lineLimit(1)
                                 Spacer(minLength: 12)
                                 Text(Self.place(session)).font(Theme.small).foregroundStyle(Theme.muted).lineLimit(1)

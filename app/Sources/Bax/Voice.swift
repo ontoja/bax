@@ -605,13 +605,8 @@ struct VoiceSettings: View {
                 : "Free and offline. Better voices download in System Settings, Accessibility, Read & Speak."
         ) {
             SettingsRow(title: "Who reads the answers") {
-                Picker("Who reads the answers", selection: $online) {
-                    Text("macOS voice").tag(false)
-                    Text("OpenAI, paid").tag(true)
-                }
-                .labelsHidden()
-                .fixedSize()
-                .onChange(of: online) { Reading.online = online }
+                PillPicker(title: "Who reads the answers", items: [false, true], chosen: $online) { $0 ? "OpenAI, paid" : "macOS voice" }
+                    .onChange(of: online) { Reading.online = online }
             }
             if online {
                 if !ready {
@@ -620,12 +615,8 @@ struct VoiceSettings: View {
                     }
                 }
                 SettingsRow(title: "OpenAI voice") {
-                    Picker("OpenAI voice", selection: $onlineVoice) {
-                        ForEach(Reading.voices, id: \.self) { Text($0.capitalized).tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                    .onChange(of: onlineVoice) { Reading.onlineVoice = onlineVoice }
+                    PillPicker(title: "OpenAI voice", items: Reading.voices, chosen: $onlineVoice, name: \.capitalized)
+                        .onChange(of: onlineVoice) { Reading.onlineVoice = onlineVoice }
                 }
             } else {
                 row("Polish voice", "pl")
@@ -635,18 +626,15 @@ struct VoiceSettings: View {
     }
 
     private func row(_ title: String, _ language: String) -> some View {
-        SettingsRow(title: title) {
-            Picker(title, selection: Binding(get: { picked[language] ?? "" }, set: { value in
+        let voices = Reading.list(language)
+        return SettingsRow(title: title) {
+            PillPicker(title: title, items: [""] + voices.map(\.identifier), chosen: Binding(get: { picked[language] ?? "" }, set: { value in
                 picked[language] = value
                 Reading.choose(value, language)
-            })) {
-                Text("Best on this Mac").tag("")
-                ForEach(Reading.list(language), id: \.identifier) { voice in
-                    Text(voice.quality == .premium ? "\(voice.name), premium" : voice.quality == .enhanced ? "\(voice.name), enhanced" : voice.name).tag(voice.identifier)
-                }
+            })) { id in
+                guard let voice = voices.first(where: { $0.identifier == id }) else { return "Best on this Mac" }
+                return voice.quality == .premium ? "\(voice.name), premium" : voice.quality == .enhanced ? "\(voice.name), enhanced" : voice.name
             }
-            .labelsHidden()
-            .fixedSize()
         }
     }
 }

@@ -626,6 +626,7 @@ impl Agent {
         }
         let gone = self.session.messages.split_off(at);
         self.usage = Usage::default();
+        self.session.used = 0;
         self.provider = None;
         self.told_mode = match self.env.mode() {
             Mode::Ask => Mode::Edits,
@@ -774,6 +775,7 @@ impl Agent {
             };
             if reply.usage != Usage::default() {
                 self.usage = reply.usage;
+                self.session.used = reply.usage.input;
                 if self.depth == 0 {
                     self.env.send(UiEvent::Usage(reply.usage));
                 }

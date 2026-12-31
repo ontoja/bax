@@ -296,7 +296,7 @@ struct FittingRoom: View {
     private let pixel: CGFloat = 5
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 34) {
+        HStack(alignment: .bottom, spacing: 24) {
             Button { store.look = scheme == .light ? .dark : .light } label: {
                 PropView(prop: .lamp(lit: scheme == .light), pixel: pixel, moves: false).contentShape(.rect)
             }

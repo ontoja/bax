@@ -167,6 +167,9 @@ struct SkillEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            SheetTitle(title: draft.path == nil ? "New skill" : "Edit skill", detail: "bax reads it on its own when the work fits.")
+                .padding(.horizontal, 24)
+                .padding(.top, 22)
             Form {
                 Section {
                     TextField("Name", text: $draft.name, prompt: Text("release-notes")).disabled(draft.path != nil)
@@ -177,6 +180,7 @@ struct SkillEditor: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
             SheetFooter(problem: problem, confirm: "Save skill", close: close) {
                 do {
                     try await store.saveSkill(draft)
@@ -186,7 +190,7 @@ struct SkillEditor: View {
                 }
             }
         }
-        .frame(width: 580, height: 520)
+        .frame(width: 580, height: 590)
     }
 }
 
