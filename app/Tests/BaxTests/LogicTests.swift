@@ -149,3 +149,18 @@ struct PageTests {
         #expect(PalettePreview.excerpt(text, "LINE 30").hasPrefix("line 29\nline 30"))
     }
 }
+
+struct FireworksTests {
+    @Test func burnOnlyAroundNewYear() {
+        #expect(Fireworks.on(month: 12, day: 31))
+        #expect(Fireworks.on(month: 1, day: 1))
+        #expect(!Fireworks.on(month: 12, day: 30))
+        #expect(!Fireworks.on(month: 1, day: 2))
+    }
+
+    @Test func stayInsideTheWindow() {
+        let sparks = (0 ..< 200).flatMap(Fireworks.sparks)
+        #expect(!sparks.isEmpty)
+        #expect(sparks.allSatisfy { (3 ..< 29).contains($0.x) && (2 ..< 22).contains($0.y) })
+    }
+}

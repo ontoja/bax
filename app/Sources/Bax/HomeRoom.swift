@@ -318,6 +318,37 @@ struct Bubble: Shape {
     }
 }
 
+enum Fireworks {
+    struct Spark: Equatable {
+        let x: Int
+        let y: Int
+        let color: UInt32
+        let glow: Double
+    }
+
+    private static let places = [(7, 6), (21, 7), (12, 8), (25, 5)]
+    private static let colors: [UInt32] = [0xF2BE3F, 0xE4679A, 0x58B8A4, 0xA08BE8, 0x7FB6F0]
+    private static let bursts: [[(Int, Int)]] = [
+        [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)],
+        [(2, 0), (-2, 0), (0, 2), (0, -2), (1, 1), (-1, 1), (1, -1), (-1, -1)],
+        [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2)],
+    ]
+
+    static func on(month: Int, day: Int) -> Bool {
+        (month == 12 && day == 31) || (month == 1 && day == 1)
+    }
+
+    static func sparks(_ tick: Int) -> [Spark] {
+        places.enumerated().flatMap { at, place -> [Spark] in
+            let step = (tick + at * 2) % 8
+            let color = colors[((tick + at * 2) / 8 + at) % colors.count]
+            if step == 0 { return [Spark(x: place.0, y: place.1 + 6, color: 0xFBE3A0, glow: 0.9), Spark(x: place.0, y: place.1 + 7, color: 0xFBE3A0, glow: 0.5)] }
+            guard step <= bursts.count else { return [] }
+            return bursts[step - 1].map { Spark(x: place.0 + $0.0, y: place.1 + $0.1, color: color, glow: step == 3 ? 0.6 : 1) }
+        }
+    }
+}
+
 struct HomeWindow: View {
     @Environment(\.accessibilityReduceMotion) private var still
     let pixel: CGFloat
@@ -337,7 +368,7 @@ struct HomeWindow: View {
     }
 
     static func draw(_ pen: Pen, date: Date, tick: Int) {
-        let parts = Calendar.current.dateComponents([.month, .hour, .minute], from: date)
+        let parts = Calendar.current.dateComponents([.month, .day, .hour, .minute], from: date)
         let hour = Double(parts.hour ?? 12) + Double(parts.minute ?? 0) / 60
         let snow = [12, 1, 2].contains(parts.month ?? 6)
         let light = snow ? 7.5 ..< 15.5 : 6.0 ..< 19.5
@@ -363,6 +394,9 @@ struct HomeWindow: View {
             pen(x, y + 1, 2, 3, moon)
             pen(x + 1, y + 3, 4, 1, moon)
             pen(x + 1, y + 4, 3, 1, moon)
+        }
+        if !day, Fireworks.on(month: parts.month ?? 6, day: parts.day ?? 1) {
+            for spark in Fireworks.sparks(tick) { pen(spark.x, spark.y, 1, 1, flat(spark.color).opacity(spark.glow)) }
         }
         if day {
             let drift = tick / 6 % 34
