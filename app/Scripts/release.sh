@@ -21,12 +21,21 @@ fi
 
 VERSION="$(plutil -extract CFBundleShortVersionString raw Support/Info.plist)"
 DMG="build/Bax-$VERSION.dmg"
-STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
-cp -R "$APP" "$STAGE/Bax.app"
-ln -s /Applications "$STAGE/Applications"
+NAME="Bax $VERSION"
+TOOLS="build/tools"
+
+if [[ -e "/Volumes/$NAME" ]]; then
+    echo "Eject the disk \"$NAME\" first" >&2
+    exit 1
+fi
+
+if [[ ! -x "$TOOLS/bin/dmgbuild" ]]; then
+    python3 -m venv "$TOOLS"
+    "$TOOLS/bin/pip" install --quiet --disable-pip-version-check dmgbuild==1.6.5
+fi
+
 rm -f "$DMG"
-hdiutil create -quiet -volname "Bax" -srcfolder "$STAGE" -format ULFO "$DMG"
+"$TOOLS/bin/dmgbuild" -s Scripts/installer.py -D app="$PWD/$APP" -D background="$PWD/Support/Installer/background.png" "$NAME" "$DMG"
 
 echo "Built app/$DMG"
 shasum -a 256 "$DMG"

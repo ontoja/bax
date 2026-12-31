@@ -1,0 +1,14 @@
+files = [defines["app"]]
+symlinks = {"Applications": "/Applications"}
+icon_locations = {"Bax.app": (190, 236), "Applications": (530, 236)}
+background = defines["background"]
+window_rect = ((240, 200), (720, 492))
+default_view = "icon-view"
+icon_size = 120
+text_size = 13
+show_status_bar = False
+show_tab_view = False
+show_toolbar = False
+show_pathbar = False
+show_sidebar = False
+format = "ULFO"
