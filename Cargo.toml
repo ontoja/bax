@@ -1,6 +1,6 @@
 [package]
 name = "bax"
-version = "0.1.4"
+version = "0.1.5"
 license = "MIT"
 description = "A coding agent for any model, with its own second brain"
 edition = "2024"
