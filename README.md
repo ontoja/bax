@@ -8,7 +8,7 @@ A coding agent with a ghost in it.
 
 A native Mac app and a terminal tool, for any model you like.
 
-**[Download](https://github.com/ontoja/bax/releases/latest)** &nbsp;&nbsp; **[Guide](docs/guide.md)** &nbsp;&nbsp; **[Models](#pick-any-model)**
+**[Website](https://bax.adixlink.pl)** &nbsp;&nbsp; **[Download](https://github.com/ontoja/bax/releases/latest)** &nbsp;&nbsp; **[Guide](docs/guide.md)** &nbsp;&nbsp; **[Models](#pick-any-model)**
 
 </div>
 
