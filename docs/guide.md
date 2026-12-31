@@ -201,6 +201,7 @@ The browser rests when you cannot see it: when the window is covered or minimise
 - Usage in Settings shows the last 30 days as a chart, the whole year by day, week or in total and tokens by model. Counting starts with this version.
 - Usage also shows what API keys cost this month, by model, and takes an optional monthly limit. bax tells you at 80% and at the limit, and can pause API keys there. The terminal follows the same limit (`budget` and `budget_stop` in `config.toml`). Costs are estimates from the list prices on [models.dev](https://models.dev), refreshed once a week when a key is connected. Free tiers and discounts are not taken off, and your own servers have no price.
 - The ghost can wear a hat and reacts when tests pass or fail. Two extras are off until you switch them on in Settings: a ghost in the menu bar, under Appearance, and a quick window, under General, that opens over any app with ⌥⇧Space.
+- Once a day the app asks GitHub for the newest version of bax and shows a card at the bottom of the sidebar when there is one. The card has a download button. Conversations and files are not part of that request. Switch it off in Settings, under About.
 - Undo restores the files edited in the last turn. It does not cover files changed by shell commands.
 
 ## Files

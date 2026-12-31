@@ -517,6 +517,7 @@ struct AboutSettings: View {
             Spacer(minLength: 0)
             Button("Show the introduction") { store.startTour() }.buttonStyle(PillButton())
         }
+        UpdateSettings(updates: store.updates)
         SettingsGroup(title: "Shortcuts") {
             ForEach(shortcuts, id: \.0) { name, keys in
                 HStack {

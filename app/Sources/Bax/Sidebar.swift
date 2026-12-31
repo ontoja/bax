@@ -26,6 +26,7 @@ struct Sidebar: View {
                     .padding(.bottom, 16)
             }
             .scrollIndicators(.never)
+            UpdateNotice(updates: store.updates)
             Footer()
         }
     }

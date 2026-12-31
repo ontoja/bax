@@ -278,6 +278,7 @@ final class Store {
     var reaction: Reaction?
     let quick = Quick()
     let perch = MenuPerch()
+    let updates = Updates()
     let voice = Voice()
     let computer = Computer()
     @ObservationIgnored var reopen: () -> Void = {}
@@ -406,6 +407,7 @@ final class Store {
         perch.arrange()
         quick.arm()
         await connect()
+        updates.watch()
     }
 
     func connect() async {
@@ -414,6 +416,7 @@ final class Store {
             try await engine.start()
             let hello: Hello = try await engine.call("hello")
             self.hello = hello
+            updates.current = hello.version
             providers = hello.providers
             await refreshSessions()
             fresh = blank()

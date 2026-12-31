@@ -320,6 +320,7 @@ enum SettingsFind {
         SettingsSpot(title: "Notes", tab: .brain, words: "second brain obsidian folder vault"),
         SettingsSpot(title: "Graph layout", tab: .brain, words: "second brain map"),
         SettingsSpot(title: "Private folders", tab: .brain, words: "excluded hidden secret"),
+        SettingsSpot(title: "Updates", tab: .about, words: "new version upgrade download github release"),
         SettingsSpot(title: "Shortcuts", tab: .about, words: "keyboard keys"),
         SettingsSpot(title: "Data folder", tab: .about, words: "files storage finder location"),
     ]
