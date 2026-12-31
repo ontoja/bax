@@ -169,17 +169,75 @@ struct IconButton: View {
 }
 
 struct Spinner: View {
-    @State private var turning = false
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        Circle()
-            .trim(from: 0.1, to: 0.75)
-            .stroke(Theme.muted, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        SpinnerRing(still: still)
             .frame(width: 11, height: 11)
-            .rotationEffect(.degrees(turning ? 360 : 0))
-            .animation(still ? nil : .linear(duration: 0.9).repeatForever(autoreverses: false), value: turning)
-            .onAppear { turning = true }
+            .accessibilityElement()
             .accessibilityLabel("Working")
+    }
+}
+
+private struct SpinnerRing: NSViewRepresentable {
+    let still: Bool
+
+    func makeNSView(context: Context) -> SpinnerView { SpinnerView() }
+
+    func updateNSView(_ view: SpinnerView, context: Context) { view.still = still }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: SpinnerView, context: Context) -> CGSize? { CGSize(width: 11, height: 11) }
+}
+
+final class SpinnerView: NSView {
+    private let ring = CAShapeLayer()
+    var still = false { didSet { if still != oldValue { turn() } } }
+
+    init() {
+        super.init(frame: CGRect(x: 0, y: 0, width: 11, height: 11))
+        wantsLayer = true
+        ring.frame = bounds
+        ring.path = CGPath(ellipseIn: bounds, transform: nil)
+        ring.fillColor = nil
+        ring.lineWidth = 1.6
+        ring.lineCap = .round
+        ring.strokeStart = 0.1
+        ring.strokeEnd = 0.75
+        layer?.addSublayer(ring)
+        layer?.masksToBounds = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var isFlipped: Bool { true }
+
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        effectiveAppearance.performAsCurrentDrawingAppearance { ring.strokeColor = NSColor(Theme.muted).cgColor }
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        turn()
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    private func turn() {
+        ring.removeAllAnimations()
+        guard !still, window != nil else { return }
+        let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+        spin.fromValue = 0
+        spin.toValue = 2 * Double.pi
+        spin.duration = 0.9
+        spin.repeatCount = .infinity
+        spin.isRemovedOnCompletion = false
+        ring.add(spin, forKey: "turn")
     }
 }

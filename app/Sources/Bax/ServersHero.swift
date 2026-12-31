@@ -43,10 +43,10 @@ struct ServersHero: View {
         let shown = lineup
         let waiting = shown.contains { $0.state == .waiting }
         ZStack(alignment: .bottom) {
-            TimelineView(.animation(minimumInterval: busy ? 1.0 / 60 : waiting ? 1.0 / 30 : 0.56, paused: still)) { context in
+            Reel(every: busy ? 1.0 / 60 : waiting ? 1.0 / 30 : 0.56, paused: still) { date in
                 PlugScene(
-                    time: context.date.timeIntervalSince(start), plugs: shown,
-                    ages: shown.map { still ? 9 : drops[$0.id].map { context.date.timeIntervalSince($0) } ?? -9 }, pointed: pointed
+                    time: date.timeIntervalSince(start), plugs: shown,
+                    ages: shown.map { still ? 9 : drops[$0.id].map { date.timeIntervalSince($0) } ?? -9 }, pointed: pointed
                 )
             }
             HStack(spacing: 0) {

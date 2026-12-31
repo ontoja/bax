@@ -47,8 +47,8 @@ struct Swarm: View {
         Color.clear
             .frame(height: Self.row)
             .overlay(alignment: .bottom) {
-                TimelineView(.animation(minimumInterval: settled ? 1 / 15 : 1 / 60, paused: still || !on && settled)) { context in
-                    let time = still ? .infinity : context.date.timeIntervalSince(changed)
+                Reel(every: settled ? 1 / 15 : 1 / 60, paused: still || !on && settled) { date in
+                    let time = still ? .infinity : date.timeIntervalSince(changed)
                     SwiftUI.Canvas { canvas, size in
                         Self.draw(canvas, size: size, on: on, source: CGPoint(x: source.x, y: source.y), time: time)
                     }
@@ -246,8 +246,8 @@ struct Handover: View {
 
     var body: some View {
         if !still {
-            TimelineView(.animation(minimumInterval: 1 / 15)) { context in
-                let time = context.date.timeIntervalSinceReferenceDate / 1.3 + Double(at) * 0.37
+            Reel(every: 1 / 15) { date in
+                let time = date.timeIntervalSinceReferenceDate / 1.3 + Double(at) * 0.37
                 let turn = Int(time)
                 let step = (time - Double(turn)) * 1.8
                 SwiftUI.Canvas { canvas, size in

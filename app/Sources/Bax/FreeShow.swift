@@ -42,8 +42,8 @@ struct FreeShow: View {
     @State private var over = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: over ? 0.28 : 1.0 / 40, paused: still)) { context in
-            FreeScene(time: still ? FreeScene.length : context.date.timeIntervalSince(start))
+        Reel(every: over ? 0.28 : 1.0 / 40, paused: still) { date in
+            FreeScene(time: still ? FreeScene.length : date.timeIntervalSince(start))
         }
         .frame(height: Self.height)
         .background(Theme.card, in: .rect(cornerRadius: 18))

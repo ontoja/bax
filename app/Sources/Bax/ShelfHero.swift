@@ -14,10 +14,10 @@ struct ShelfHero: View {
     var body: some View {
         let shown = Array(families.prefix(max(2, Int(width / 128))))
         ZStack(alignment: .bottom) {
-            TimelineView(.animation(minimumInterval: busy ? 1.0 / 60 : 0.56, paused: still)) { context in
+            Reel(every: busy ? 1.0 / 60 : 0.56, paused: still) { date in
                 HeroScene(
-                    time: still ? HeroScene.length : context.date.timeIntervalSince(start),
-                    leap: still ? 9 : context.date.timeIntervalSince(leap), from: from, onto: onto, families: shown
+                    time: still ? HeroScene.length : date.timeIntervalSince(start),
+                    leap: still ? 9 : date.timeIntervalSince(leap), from: from, onto: onto, families: shown
                 )
             }
             HStack(spacing: 0) {

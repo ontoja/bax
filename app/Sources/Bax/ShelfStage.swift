@@ -17,8 +17,7 @@ struct ShelfStage: View {
         let filled = pull?.share ?? (size.ready || size.received == 0 ? nil : Double(size.received) / Double(max(1, size.bytes)))
         let chosen = family.sizes.firstIndex { $0.id == size.id } ?? 0
         ZStack(alignment: .bottom) {
-            TimelineView(.animation(minimumInterval: busy ? 1.0 / 60 : pull != nil ? 1.0 / 20 : 0.56, paused: still)) { context in
-                let now = context.date
+            Reel(every: busy ? 1.0 / 60 : pull != nil ? 1.0 / 15 : 0.56, paused: still) { now in
                 StageScene(
                     time: still ? StageScene.length : now.timeIntervalSince(start), family: family, chosen: chosen, before: before,
                     filled: filled, flow: pull != nil && !still ? now.timeIntervalSinceReferenceDate : nil,

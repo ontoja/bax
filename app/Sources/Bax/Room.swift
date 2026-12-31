@@ -242,8 +242,8 @@ struct PropView: View {
 
     var body: some View {
         let pace = moves ? prop.pace : nil
-        TimelineView(.animation(minimumInterval: pace ?? 1, paused: pace == nil)) { context in
-            let tick = pace.map { Int(context.date.timeIntervalSinceReferenceDate / $0) % 100_000 } ?? 20
+        Reel(every: pace ?? 1, paused: pace == nil) { date in
+            let tick = pace.map { Int(date.timeIntervalSinceReferenceDate / $0) % 100_000 } ?? 20
             SwiftUI.Canvas { canvas, _ in prop.draw(Pen(context: canvas, pixel: pixel), tick: tick) }
         }
         .frame(width: CGFloat(prop.size.width) * pixel, height: CGFloat(prop.size.height) * pixel)

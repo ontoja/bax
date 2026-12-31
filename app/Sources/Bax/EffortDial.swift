@@ -231,8 +231,8 @@ struct Sparks: View {
     let color: Color
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.08)) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
+        Reel(every: 0.08) { date in
+            let time = date.timeIntervalSinceReferenceDate
             SwiftUI.Canvas { canvas, size in
                 for spark in 0..<count {
                     let seed = Double(spark) * 0.618

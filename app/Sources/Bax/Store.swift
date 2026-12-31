@@ -257,7 +257,9 @@ final class Store {
     var searching = false
     var focus = 0
     var chatMode: Bool { didSet { UserDefaults.standard.set(chatMode, forKey: "chatMode"); regroup() } }
-    var windowShown = true
+    var windowShown = true { didSet { if windowShown { catchUp() } } }
+    @ObservationIgnored private var held: [Event] = []
+    @ObservationIgnored private var holding: Task<Void, Never>?
     var showSidebar: Bool { didSet { UserDefaults.standard.set(showSidebar, forKey: "sidebar") } }
     var showPanel: Bool { didSet { UserDefaults.standard.set(showPanel, forKey: "panel") } }
     var browserWidth: Double { didSet { UserDefaults.standard.set(browserWidth, forKey: "browserWidth") } }
@@ -1200,6 +1202,33 @@ final class Store {
     func receive(_ event: Event) { handle(event) }
 
     private func handle(_ event: Event) {
+        guard !windowShown, voice.talk == nil, ["text", "thinking", "live"].contains(event.event) else {
+            catchUp()
+            return apply(event)
+        }
+        if let last = held.last, last.event == event.event, last.session == event.session {
+            var joined = event
+            if event.event != "live" { joined.text = (last.text ?? "") + (event.text ?? "") }
+            held[held.count - 1] = joined
+        } else {
+            held.append(event)
+        }
+        guard holding == nil else { return }
+        holding = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { self?.catchUp() }
+        }
+    }
+
+    private func catchUp() {
+        holding?.cancel()
+        holding = nil
+        let events = held
+        held = []
+        events.forEach(apply)
+    }
+
+    private func apply(_ event: Event) {
         if event.event == "asked" { return asked(event) }
         if event.event == "budget" { return tell(Money.warning(spent: event.spent ?? 0, budget: event.budget ?? 0, stop: event.stop == true)) }
         if event.event == "pull" { return pulling(event) }

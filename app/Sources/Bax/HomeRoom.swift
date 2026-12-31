@@ -326,9 +326,9 @@ struct HomeWindow: View {
     static let height = 27
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.56, paused: still)) { context in
+        Reel(every: 0.56, paused: still) { date in
             SwiftUI.Canvas { canvas, _ in
-                Self.draw(Pen(context: canvas, pixel: pixel), date: context.date, tick: still ? 3 : Int(context.date.timeIntervalSinceReferenceDate / 0.56) % 100_000)
+                Self.draw(Pen(context: canvas, pixel: pixel), date: date, tick: still ? 3 : Int(date.timeIntervalSinceReferenceDate / 0.56) % 100_000)
             }
         }
         .frame(width: CGFloat(Self.width) * pixel, height: CGFloat(Self.height) * pixel)

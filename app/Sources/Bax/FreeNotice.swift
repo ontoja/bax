@@ -103,8 +103,8 @@ struct LockShow: View {
     @State private var over = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: over ? 0.28 : 1.0 / 40, paused: still)) { context in
-            LockScene(time: still ? LockScene.length : context.date.timeIntervalSince(start))
+        Reel(every: over ? 0.28 : 1.0 / 40, paused: still) { date in
+            LockScene(time: still ? LockScene.length : date.timeIntervalSince(start))
         }
         .task {
             try? await Task.sleep(for: .seconds(LockScene.length))

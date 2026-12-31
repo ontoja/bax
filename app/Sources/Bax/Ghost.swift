@@ -67,10 +67,14 @@ struct Ghost: View {
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: mood == .working ? 0.14 : 0.28, paused: still || mood == .asleep)) { context in
-            let tick = still ? 1 : Int(context.date.timeIntervalSinceReferenceDate / (mood == .working ? 0.14 : 0.28))
-            GhostFrame(pixel: pixel, mood: mood, gaze: gaze, tick: tick, scarf: scarf, outfit: outfit)
+        let pace = mood == .working ? 0.14 : 0.28
+        let room = CGFloat(Outfit.headroom) * pixel
+        let worn = outfit ?? (scarf == .home && pixel >= 1.5 ? Wardrobe.shared.worn : .none)
+        Reel(every: pace, paused: still || mood == .asleep) { date in
+            let tick = still ? 1 : Int(date.timeIntervalSinceReferenceDate / pace)
+            GhostFrame(pixel: pixel, mood: mood, gaze: gaze, tick: tick, scarf: scarf, outfit: worn).padding(.top, room)
         }
+        .padding(.top, -room)
         .frame(width: CGFloat(GhostArt.width) * pixel, height: CGFloat(GhostArt.height) * pixel)
         .accessibilityHidden(true)
     }

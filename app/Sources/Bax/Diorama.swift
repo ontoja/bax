@@ -21,8 +21,8 @@ struct Diorama<Wake: Equatable, Scene: View, Front: View>: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            TimelineView(.animation(minimumInterval: busy ? 1.0 / 60 : lively ? 1.0 / 12 : 0.56, paused: still)) { context in
-                scene(Beat(date: context.date, time: still ? 1000 : context.date.timeIntervalSince(start), still: still))
+            Reel(every: busy ? 1.0 / 60 : lively ? 1.0 / 12 : 0.56, paused: still) { date in
+                scene(Beat(date: date, time: still ? 1000 : date.timeIntervalSince(start), still: still))
             }
             front
         }

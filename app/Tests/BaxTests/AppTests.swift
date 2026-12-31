@@ -206,4 +206,62 @@ struct AppTests {
         #expect(try await rig.paint(KeyWindow(ask: ask), dark: dark, size: CGSize(width: 460, height: 620)) > 25)
         await rig.close()
     }
+
+    @Test(arguments: [false, true]) func slowPicturesLookLikeFastOnes(dark: Bool) async throws {
+        func ghost(_ every: Double) -> some View {
+            Reel(every: every) { _ in GhostFrame(pixel: 4, mood: .idle, gaze: .zero, tick: 3, outfit: Outfit.none) }.frame(width: 80, height: 80)
+        }
+        let host = NSHostingView(rootView: HStack(spacing: 0) { ghost(0.01); ghost(1) }.background(Theme.main).environment(\.colorScheme, dark ? .dark : .light))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 160, height: 80), styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.contentView = host
+        try await Task.sleep(for: .milliseconds(250))
+        let picture = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: picture)
+        window.contentView = nil
+        window.close()
+        let half = picture.pixelsWide / 2
+        var different = 0
+        var colors: Set<NSColor> = []
+        for y in 0 ..< picture.pixelsHigh {
+            for x in 0 ..< half {
+                let fast = try #require(picture.colorAt(x: x, y: y))
+                let slow = try #require(picture.colorAt(x: x + half, y: y))
+                colors.insert(slow)
+                let gap = abs(fast.redComponent - slow.redComponent) + abs(fast.greenComponent - slow.greenComponent) + abs(fast.blueComponent - slow.blueComponent)
+                if gap > 0.03 { different += 1 }
+            }
+        }
+        #expect(different == 0)
+        #expect(colors.count > 4)
+    }
+
+    @Test func hiddenWindowWritesInLargerPieces() async throws {
+        let rig = try await Rig()
+        let store = rig.store
+        let id = try await rig.say("Where is the cart?")
+        let talk = try #require(store.byID[id])
+        func hear(_ event: String, _ text: String) throws {
+            let line = try JSONSerialization.data(withJSONObject: ["event": event, "session": id, "text": text])
+            store.receive(try JSONDecoder().decode(Event.self, from: line))
+        }
+        try hear("text", "One")
+        let before = talk.items.count
+        store.windowShown = false
+        try hear("text", " two")
+        try hear("text", " three")
+        #expect(talk.items.last?.text == "One")
+        store.windowShown = true
+        #expect(talk.items.last?.text == "One two three")
+        store.windowShown = false
+        try hear("text", " four")
+        try hear("info", "Note")
+        #expect(talk.items.suffix(2).map(\.text) == ["One two three four", "Note"])
+        try hear("text", "Later")
+        try await rig.wait("the text while hidden", 4) { talk.items.last?.text == "Later" }
+        #expect(talk.items.count == before + 2)
+        store.windowShown = true
+        await rig.close()
+    }
 }
