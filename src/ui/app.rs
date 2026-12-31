@@ -15,7 +15,7 @@ use crate::mcp::Mcp;
 use crate::provider::{self, ModelRef};
 use crate::session::{self, Session};
 use crate::types::{Delta, Msg, Usage, clip};
-use crate::{migrate, prompt, tools};
+use crate::{migrate, prompt, secret, tools};
 use anyhow::{Context, Result, bail};
 use crossterm::event::{
     Event, EventStream, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEventKind,
@@ -72,6 +72,12 @@ enum Overlay {
         provider: String,
         value: String,
     },
+    Keys {
+        ask: secret::Ask,
+        values: Vec<String>,
+        problem: Option<String>,
+        armed: bool,
+    },
 }
 
 enum Loaded {
@@ -118,6 +124,7 @@ pub struct App {
     overlay: Option<Overlay>,
     welcome: Option<Welcome>,
     waiting: VecDeque<Approval>,
+    asks: VecDeque<secret::Ask>,
     queue: VecDeque<String>,
     haunt: bool,
     crew: Vec<(String, bool)>,
@@ -198,6 +205,7 @@ pub async fn run(start: Start) -> Result<()> {
         popup_at: 0,
         overlay: None,
         waiting: VecDeque::new(),
+        asks: VecDeque::new(),
         queue: VecDeque::new(),
         haunt: false,
         crew: Vec::new(),
@@ -464,6 +472,12 @@ impl App {
                                 .filter(|c| !c.is_whitespace() && !c.is_control()),
                         );
                     }
+                    Some(Overlay::Keys { values, armed, .. }) => {
+                        if let Some(value) = values.last_mut() {
+                            value.push_str(text.trim());
+                        }
+                        *armed = true;
+                    }
                     Some(Overlay::Pick(picker)) => {
                         picker.query.push_str(text.trim());
                         picker.selected = 0;
@@ -515,6 +529,23 @@ impl App {
                     });
                 }
             }
+            Some(Overlay::Keys {
+                ask,
+                values,
+                problem,
+                armed,
+            }) => {
+                if armed || quiet {
+                    self.key_keys(ask, values, key);
+                } else {
+                    self.overlay = Some(Overlay::Keys {
+                        ask,
+                        values,
+                        problem,
+                        armed,
+                    });
+                }
+            }
             None => match self.welcome.take() {
                 Some(welcome) => self.key_welcome(welcome, key),
                 None => self.key_edit(key, ctrl),
@@ -523,7 +554,11 @@ impl App {
     }
 
     fn interrupt(&mut self) {
-        if self.overlay.is_some() && !matches!(self.overlay, Some(Overlay::Approve { .. })) {
+        let asked = matches!(
+            self.overlay,
+            Some(Overlay::Approve { .. } | Overlay::Keys { .. })
+        );
+        if self.overlay.is_some() && !asked {
             self.overlay = None;
         } else if self.welcome.take().is_some() {
             self.end_welcome();
@@ -544,6 +579,7 @@ impl App {
     fn stop(&mut self) {
         self.overlay = None;
         self.waiting.clear();
+        self.asks.clear();
         self.queue.clear();
         if let Some(busy) = &mut self.busy {
             busy.cancel.cancel();
@@ -682,6 +718,50 @@ impl App {
         self.overlay = Some(Overlay::Secret { provider, value });
     }
 
+    fn key_keys(&mut self, ask: secret::Ask, mut values: Vec<String>, key: KeyEvent) {
+        let mut problem = None;
+        match key.code {
+            KeyCode::Esc => {
+                ask.skip(None);
+                return self.next_approval();
+            }
+            KeyCode::Backspace => {
+                if let Some(value) = values.last_mut() {
+                    value.pop();
+                }
+            }
+            KeyCode::Up if values.len() > 1 => {
+                values.pop();
+            }
+            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
+                if let Some(value) = values.last_mut() {
+                    value.push(c);
+                }
+            }
+            KeyCode::Enter if values.len() < ask.keys.len() => values.push(String::new()),
+            KeyCode::Enter => {
+                let names = ask.keys.iter().map(|k| k.name.clone());
+                match ask.save(&names.zip(values.iter().cloned()).collect(), true) {
+                    Ok(answer) => {
+                        ask.finish(answer);
+                        return self.next_approval();
+                    }
+                    Err(error) => {
+                        problem = Some(format!("{error:#}"));
+                        values = vec![String::new()];
+                    }
+                }
+            }
+            _ => {}
+        }
+        self.overlay = Some(Overlay::Keys {
+            ask,
+            values,
+            problem,
+            armed: true,
+        });
+    }
+
     fn key_approve(
         &mut self,
         request: Approval,
@@ -792,6 +872,16 @@ impl App {
                 selected: 0,
                 reason: None,
                 armed,
+            });
+        }
+        if self.overlay.is_none()
+            && let Some(ask) = self.asks.pop_front()
+        {
+            self.overlay = Some(Overlay::Keys {
+                ask,
+                values: vec![String::new()],
+                problem: None,
+                armed: self.last_key.elapsed() > Duration::from_millis(700),
             });
         }
     }
@@ -1104,6 +1194,12 @@ impl App {
                     self.next_approval();
                 }
             }
+            UiEvent::Secret(ask) => {
+                if self.busy.as_ref().is_some_and(|b| !b.cancel.is_cancelled()) {
+                    self.asks.push_back(ask);
+                    self.next_approval();
+                }
+            }
             UiEvent::Usage(usage) => self.usage = usage,
             UiEvent::Info(text) => {
                 self.gap();
@@ -1115,6 +1211,7 @@ impl App {
                 self.flush_text();
                 self.overlay = None;
                 self.waiting.clear();
+                self.asks.clear();
                 self.busy = None;
                 self.thinking.clear();
                 match result {
@@ -1869,7 +1966,10 @@ impl App {
     }
 
     fn mood_now(&self) -> Mood {
-        if matches!(self.overlay, Some(Overlay::Approve { .. })) {
+        if matches!(
+            self.overlay,
+            Some(Overlay::Approve { .. } | Overlay::Keys { .. })
+        ) {
             return Mood::Ask;
         }
         if let Some(busy) = &self.busy {
@@ -1972,6 +2072,50 @@ impl App {
                         dim(),
                     )),
                 ];
+                lines.extend(boxed(rows, width));
+            }
+            Some(Overlay::Keys {
+                ask,
+                values,
+                problem,
+                ..
+            }) => {
+                let inner = width.saturating_sub(4);
+                let at = values.len() - 1;
+                let key = &ask.keys[at];
+                let count = match ask.keys.len() {
+                    1 => String::new(),
+                    all => format!(" ({} of {all})", at + 1),
+                };
+                let mut rows = vec![Line::from(Span::styled(
+                    format!("Paste {}{count}", key.name),
+                    bold(),
+                ))];
+                rows.extend(wrap(&Row::new(Span::raw(key.about.clone())), inner));
+                if let Some(link) = &key.link {
+                    rows.extend(wrap(&Row::new(Span::raw(link.clone())), inner));
+                }
+                let typed = values[at].chars().count().min(inner.saturating_sub(2));
+                rows.push(Line::from(format!("> {}", "•".repeat(typed))));
+                let place = match ask.git {
+                    secret::Git::Open => format!("{} (and adds it to .gitignore)", ask.file),
+                    secret::Git::Tracked => format!("{} (git tracks this file!)", ask.file),
+                    _ => ask.file.clone(),
+                };
+                let help = format!("bax saves it in {place}. The model never sees it");
+                rows.extend(wrap(&Row::new(Span::styled(help, dim())), inner));
+                if let Some(problem) = problem {
+                    rows.extend(wrap(&Row::new(Span::raw(problem.clone())), inner));
+                }
+                let step = if values.len() < ask.keys.len() {
+                    "enter next"
+                } else {
+                    "enter save"
+                };
+                rows.push(Line::from(Span::styled(
+                    format!("{step} · esc do not give it"),
+                    dim(),
+                )));
                 lines.extend(boxed(rows, width));
             }
             Some(Overlay::Approve {

@@ -9,7 +9,7 @@ use crate::types::{
     Delta, Msg, Native, Peer, Reply, Request, Stop, ToolCall, ToolResult, ToolSpec, Usage,
     has_pictures, hide_pictures,
 };
-use crate::{artifact, browser, computer, peers, project, prompt, skills, tools, web};
+use crate::{artifact, browser, computer, peers, project, prompt, secret, skills, tools, web};
 use anyhow::{Result, anyhow, bail};
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -98,6 +98,7 @@ pub enum UiEvent {
         news: crew::News,
     },
     Approval(Approval),
+    Secret(secret::Ask),
     Browser {
         action: serde_json::Value,
         reply: browser::Reply,
@@ -204,6 +205,7 @@ impl Env {
             return Ok(());
         }
         let (reply, answer) = oneshot::channel();
+        let body = hidden(body);
         let title = if depth > 0 {
             format!("{title} (delegated task)")
         } else {
@@ -235,6 +237,15 @@ impl Env {
             decision => Err(tools::declined(decision)),
         }
     }
+}
+
+fn hidden(mut lines: Vec<Line>) -> Vec<Line> {
+    for line in &mut lines {
+        if let std::borrow::Cow::Owned(text) = secret::hide(&line.text) {
+            line.text = text;
+        }
+    }
+    lines
 }
 
 pub const FREE: u8 = u8::MAX;
@@ -713,6 +724,7 @@ impl Agent {
             .then(|| artifact::news(&self.session.id, open.as_deref(), &mut self.told_artifact))
             .flatten();
         let context = self.context.take();
+        let input = secret::hide(&input).into_owned();
         let notes: Vec<String> = [
             self.notice.take(),
             news,
@@ -726,7 +738,7 @@ impl Agent {
         .into_iter()
         .flatten()
         .collect();
-        let note = (!notes.is_empty()).then(|| notes.join("\n"));
+        let note = (!notes.is_empty()).then(|| secret::hide(&notes.join("\n")).into_owned());
         if self.depth == 0 {
             let at = self.session.messages.len();
             self.env.send(UiEvent::Turn(at));
@@ -872,7 +884,13 @@ impl Agent {
         } else {
             tools::run(&self.env, &real, self.session.chat, self.depth, cancel).await
         };
-        let result = result.map_err(|error| format!("{error:#}"));
+        let result = result
+            .map(|out| Out {
+                output: secret::hide(&out.output).into_owned(),
+                detail: hidden(out.detail),
+                ..out
+            })
+            .map_err(|error| secret::hide(&format!("{error:#}")).into_owned());
         let answer = match &result {
             Ok(out) => ToolResult {
                 image: out.image.clone(),

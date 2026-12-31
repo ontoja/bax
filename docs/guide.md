@@ -5,6 +5,7 @@ Everything bax does, in detail. For a quick look and the installation, see the [
 - [In the terminal](#in-the-terminal)
 - [Free models](#free-models)
 - [Connected services](#connected-services)
+- [Keys for your projects](#keys-for-your-projects)
 - [Sessions that talk to each other](#sessions-that-talk-to-each-other)
 - [Group chats](#group-chats)
 - [Effort, Haunt and Deep research](#effort-haunt-and-deep-research)
@@ -65,6 +66,15 @@ bax knows 27 services, such as Gmail, Google Calendar, Google Drive, Higgsfield,
 Roblox Studio connects by itself. When it is installed, bax uses the `StudioMCP` program that comes with it, and works with the place you have open. Turn it off under Plugs or with `bax mcp remove roblox-studio`.
 
 Pictures from MCP tools, such as a screenshot of your game from Roblox Studio, go to the model and show up in the conversation. Up to six from one answer are put on one sheet. A model that cannot see pictures gets only the text.
+
+## Keys for your projects
+
+When a project needs an API key or a password, bax asks for it in a window. You paste the value, bax writes it to the env file the project reads, such as `.env`, `.env.local` or `.dev.vars`, and the model only learns that it is there. The value does not go into the conversation, the session file or a message to a model.
+
+- One window can ask for several keys. Leave a field empty to give only some of them. Later hides the window, Skip tells the model to go on without the key.
+- If git does not ignore the file yet, bax adds it to `.gitignore`. If git already tracks it, bax warns you.
+- Afterwards the value is covered in everything the model reads: files, command output, web pages and MCP answers show `«OPENAI_API_KEY hidden by bax»`. The names and files are listed in `~/.bax/secrets.json`, without the values.
+- This covers keys you gave through the window. Other lines in the same file stay readable. Pictures are not covered, and a command that encodes a key on purpose can still get around it, so read commands before you allow them.
 
 ## Sessions that talk to each other
 
@@ -195,7 +205,7 @@ The browser rests when you cannot see it: when the window is covered or minimise
 
 ## Files
 
-Everything is in `~/.bax`: `config.toml`, `system.md` (your own system prompt), `BAX.md`, `tasks.json`, `commands/`, `skills/`, `projects/`, `artifacts/`, `worktrees/`, `sessions/`, `usage.jsonl` (token counts and costs), `prices.json` (model prices), `checkpoints/` (files before each change) and `brain/`. Set `BAX_HOME` to use another folder.
+Everything is in `~/.bax`: `config.toml`, `system.md` (your own system prompt), `BAX.md`, `tasks.json`, `commands/`, `skills/`, `projects/`, `artifacts/`, `worktrees/`, `sessions/`, `usage.jsonl` (token counts and costs), `prices.json` (model prices), `secrets.json` (names and files of the keys you gave, without the values), `checkpoints/` (files before each change) and `brain/`. Set `BAX_HOME` to use another folder.
 
 ## Checks
 

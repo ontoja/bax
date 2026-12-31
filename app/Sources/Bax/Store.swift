@@ -96,6 +96,7 @@ struct Question: Identifiable, Equatable {
     let title: String
     let always: String?
     let lines: [DiffLine]
+    var form: KeyForm?
 }
 
 @Observable
@@ -221,6 +222,7 @@ final class Store {
     var failure: String?
     var notice: String?
     var freeAsk: FreeAsk?
+    var postponed: Set<Int> = []
     var hello: Hello?
     var providers: [Provider] = []
     var sessions: [Summary] = [] { didSet { regroup() } }
@@ -352,6 +354,30 @@ final class Store {
 
     var waiting: [Conversation] {
         talks.values.filter { !$0.questions.isEmpty }.sorted { $0.started < $1.started }
+    }
+
+    var keyAsk: KeyAsk? {
+        for talk in [current, partner(of: current)].compactMap(\.self) {
+            for question in talk.questions where !postponed.contains(question.id) {
+                if let form = question.form { return KeyAsk(question: question, form: form, talk: talk) }
+            }
+        }
+        return nil
+    }
+
+    func postpone(_ ask: KeyAsk) { postponed.insert(ask.id) }
+
+    func show(_ talk: Conversation) {
+        showWindow()
+        go(.talk(talk.key))
+    }
+
+    func resume(_ question: Question) { postponed.remove(question.id) }
+
+    func give(_ values: [String: String], ignore: Bool, to ask: KeyAsk) async throws {
+        try await engine.run("secret", ["ask": ask.id, "values": values, "ignore": ignore])
+        ask.talk.questions.removeAll { $0.id == ask.id }
+        if let id = ask.talk.id { notifier.clear(id) }
     }
 
     var limit: Int { max(hello?.compactAt ?? 150_000, 1) }
@@ -506,7 +532,7 @@ final class Store {
     private func alertApproval(_ talk: Conversation, _ question: Question) {
         guard let id = talk.id, !watching(talk) else { return }
         let detail = question.lines.first.map { ": \($0.t.trimmingCharacters(in: .whitespaces).prefix(160))" } ?? ""
-        notifier.send(Alert(kind: .approval, session: id, title: "\(talk.title) needs your OK", body: question.title + detail))
+        notifier.send(Alert(kind: .approval, session: id, title: "\(talk.title) needs \(question.form == nil ? "your OK" : "a key")", body: question.title + detail))
     }
 
     private func blank() -> Conversation {
@@ -816,6 +842,9 @@ final class Store {
         if let id = talk.id { notifier.clear(id) }
         Task {
             await attempt {
+                if question.form != nil {
+                    return try await engine.run("secret", ["ask": question.id, "skip": true, "note": note])
+                }
                 try await engine.run("approve", ["approval": question.id, "decision": decision, "note": note])
             }
         }
@@ -1266,6 +1295,11 @@ final class Store {
                 id: event.approval ?? 0, title: event.title ?? "",
                 always: event.always, lines: event.lines ?? []
             )
+            talk.questions.append(question)
+            alertApproval(talk, question)
+        case "secret":
+            let form = KeyForm(file: event.file ?? ".env", git: KeyForm.Git(rawValue: event.git ?? "") ?? .none, keys: event.keys ?? [])
+            let question = Question(id: event.ask ?? 0, title: form.title, always: nil, lines: [], form: form)
             talk.questions.append(question)
             alertApproval(talk, question)
         case "browser":

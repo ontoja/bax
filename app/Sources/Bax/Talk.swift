@@ -806,6 +806,14 @@ struct QuestionCard: View {
     var place: String?
 
     var body: some View {
+        if let form = question.form {
+            KeyWaits(question: question, form: form, talk: talk, place: place)
+        } else {
+            card
+        }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Circle().fill(Theme.waiting).frame(width: 7, height: 7)

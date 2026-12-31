@@ -137,6 +137,7 @@ struct RootView: View {
         .ignoresSafeArea()
         .sheet(item: Bindable(store).gathering) { GroupSheet(draft: $0) }
         .modifier(FreeNoticeSheet(ask: Bindable(store).freeAsk))
+        .modifier(KeySheet())
         .background(WindowSetup { store.windowShown = $0 })
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in store.seen() }
         .onAppear {

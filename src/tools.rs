@@ -1,7 +1,7 @@
 use crate::agent::{Change, Decision, Env, Line, LineKind, Out};
 use crate::config::{Mode, expand_home};
 use crate::types::{INVALID_JSON, ToolCall, ToolSpec, clip};
-use crate::{artifact, browser, computer, crew, peers, project, skills, web};
+use crate::{artifact, browser, computer, crew, peers, project, secret, skills, web};
 use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
 use std::path::{Component, Path, PathBuf};
@@ -92,6 +92,7 @@ pub fn specs(delegates: bool, browser: bool, sessions: bool) -> Vec<ToolSpec> {
                    "content": text("Markdown content"), "append": flag("Add to the existing note")}),
             &["note", "content"],
         ),
+        secret::tool(),
         skills::tool(),
     ];
     if browser {
@@ -157,6 +158,7 @@ pub fn summary(call: &ToolCall) -> String {
         web::SEARCH => get("query"),
         web::READ => get("url"),
         crew::NAME => crew::phase(&call.args),
+        secret::TOOL => secret::summary(&call.args),
         _ if call.args.as_object().is_some_and(|args| args.is_empty()) => String::new(),
         _ => call.args.to_string(),
     };
@@ -183,7 +185,7 @@ fn normalize(path: &Path) -> PathBuf {
     out
 }
 
-fn real_path(path: &Path) -> PathBuf {
+pub fn real_path(path: &Path) -> PathBuf {
     let mut tail = Vec::new();
     let mut current = path;
     loop {
@@ -268,6 +270,7 @@ pub async fn run(
         "brain_search" | "brain_read" | "brain_write" => brain(env, call),
         name if name.starts_with("browser_") => browser::run(env, call, chat, depth, cancel).await,
         name if name.starts_with("computer_") => computer::run(env, call, depth, cancel).await,
+        secret::TOOL => secret::run(env, args, cancel).await,
         skills::TOOL => skills::read((!chat).then_some(env.cwd.as_path()), &env.cfg, args),
         web::SEARCH | web::READ => web::run(env, call, cancel).await,
         crate::mcp::USE => bail!("give the full tool name found with mcp__find"),
@@ -338,6 +341,7 @@ fn read(env: &Env, args: &Value) -> Result<String> {
         bail!("{} is a binary file", path.display());
     }
     let content = String::from_utf8_lossy(&bytes);
+    let content = secret::hide(&content);
     let total = content.lines().count();
     let offset = args["offset"].as_u64().unwrap_or(1).max(1) as usize;
     let limit = args["limit"]
@@ -464,6 +468,7 @@ fn grep(env: &Env, args: &Value) -> Result<String> {
     } else {
         Box::new(walk(env, &root))
     };
+    let cover = secret::curtain();
     let mut out = Vec::new();
     for path in files {
         if filter
@@ -487,7 +492,7 @@ fn grep(env: &Env, args: &Value) -> Result<String> {
                     "{}:{}: {}",
                     shown(env, &path),
                     index + 1,
-                    clip(line.trim_end(), 300)
+                    clip(&cover(line.trim_end()), 300)
                 ));
                 if out.len() >= MATCH_LIMIT {
                     out.push(format!(
@@ -615,8 +620,8 @@ async fn edit(
         .with_context(|| format!("cannot read {}", path.display()))?;
     let updated = replace(
         &current,
-        arg(args, "old")?,
-        arg(args, "new")?,
+        &secret::restore(arg(args, "old")?, &current)?,
+        &secret::restore(arg(args, "new")?, &current)?,
         args["all"].as_bool().unwrap_or(false),
     )?;
     save(env, &path, Some(&current), &updated, depth, cancel).await
@@ -669,7 +674,7 @@ async fn write(
         env,
         &path,
         old.as_deref(),
-        arg(args, "content")?,
+        &secret::restore(arg(args, "content")?, old.as_deref().unwrap_or_default())?,
         depth,
         cancel,
     )
@@ -812,6 +817,11 @@ async fn bash(
     let command = arg(args, "command")?.trim();
     if command.is_empty() {
         bail!("the command is empty");
+    }
+    if secret::is_marked(command) {
+        bail!(
+            "the command contains the placeholder of a hidden key, not the key. Let the program read it from its env file"
+        );
     }
     let seconds = args["timeout"].as_u64().unwrap_or(120).clamp(1, 600);
     env.approve(

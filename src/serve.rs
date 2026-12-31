@@ -16,7 +16,8 @@ use crate::types::{Delta, Msg, Peer, Usage, all_pictures, clip, shots};
 use crate::ui::live::Live;
 use crate::worktree::Worktree;
 use crate::{
-    commands, migrate, project, prompt, rewind, ship, skills, stats, tasks, tools, voice, worktree,
+    commands, migrate, project, prompt, rewind, secret, ship, skills, stats, tasks, tools, voice,
+    worktree,
 };
 use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Value, json};
@@ -103,6 +104,7 @@ struct Server {
     moved: Mutex<HashMap<String, String>>,
     mcp: Mutex<HashMap<PathBuf, Arc<OnceCell<Mcp>>>>,
     approvals: Mutex<HashMap<u64, (String, Approval)>>,
+    secrets: Mutex<HashMap<u64, (String, secret::Ask)>>,
     signing: Mutex<HashMap<String, CancellationToken>>,
     browsing: Mutex<HashMap<u64, crate::browser::Reply>>,
     asides: Mutex<HashMap<String, CancellationToken>>,
@@ -132,6 +134,7 @@ pub async fn run() -> Result<()> {
         moved: Mutex::default(),
         mcp: Mutex::default(),
         approvals: Mutex::default(),
+        secrets: Mutex::default(),
         signing: Mutex::default(),
         browsing: Mutex::default(),
         asides: Mutex::default(),
@@ -227,6 +230,10 @@ impl Server {
                 Ok(Value::Null)
             }
             "approve" => self.approve(params),
+            "secret" => {
+                let (server, params) = (self.clone(), params.clone());
+                blocking(move || server.secret(&params)).await
+            }
             "browser" => {
                 let ask = params["ask"].as_u64().context("missing ask")?;
                 if let Some(reply) = lock(&self.browsing).remove(&ask) {
@@ -1041,6 +1048,29 @@ impl Server {
         Ok(Value::Null)
     }
 
+    fn secret(&self, params: &Value) -> Result<Value> {
+        let id = params["ask"].as_u64().context("missing ask")?;
+        let (session, ask) = lock(&self.secrets)
+            .remove(&id)
+            .filter(|(_, ask)| ask.is_open())
+            .context("bax is no longer waiting for this key")?;
+        if params["skip"].as_bool().unwrap_or(false) {
+            let note = params["note"].as_str().map(str::trim).unwrap_or_default();
+            ask.skip((!note.is_empty()).then(|| note.to_string()));
+            return Ok(Value::Null);
+        }
+        let values = serde_json::from_value(params["values"].clone())
+            .map_err(|_| anyhow!("the keys did not arrive"))?;
+        match ask.save(&values, params["ignore"].as_bool().unwrap_or(true)) {
+            Ok(answer) => ask.finish(answer),
+            Err(error) => {
+                lock(&self.secrets).insert(id, (session, ask));
+                return Err(error);
+            }
+        }
+        Ok(Value::Null)
+    }
+
     fn archive(&self, id: &str, on: bool) -> Result<()> {
         match self.live(id) {
             Some(talk) => {
@@ -1619,6 +1649,17 @@ async fn pump(
                     lock(&server.approvals).insert(number, (id.clone(), approval));
                     server.emit(&id, "approval", body);
                 }
+                UiEvent::Secret(ask) => {
+                    let number = server.next.fetch_add(1, Ordering::Relaxed);
+                    let keys: Vec<Value> = ask
+                        .keys
+                        .iter()
+                        .map(|k| json!({"name": k.name, "about": k.about, "link": k.link, "exists": k.exists}))
+                        .collect();
+                    let body = json!({"ask": number, "file": ask.file, "git": ask.git.name(), "keys": keys});
+                    lock(&server.secrets).insert(number, (id.clone(), ask));
+                    server.emit(&id, "secret", body);
+                }
                 UiEvent::Browser { action, reply } => {
                     let number = server.next.fetch_add(1, Ordering::Relaxed);
                     {
@@ -1646,6 +1687,7 @@ async fn pump(
                     live.clear();
                     typing = false;
                     lock(&server.approvals).retain(|_, (session, _)| *session != id);
+                    lock(&server.secrets).retain(|_, (session, _)| *session != id);
                     let files = changes(&turn, false);
                     let kept = turn.iter().map(|e| rewind::Kept {
                         path: e.path.clone(),

@@ -20,6 +20,7 @@ mod project;
 mod prompt;
 mod provider;
 mod rewind;
+mod secret;
 mod serve;
 mod session;
 mod ship;
@@ -325,6 +326,9 @@ async fn print(
             UiEvent::Approval(request) => {
                 let reason = "nobody can confirm this in print mode, start bax with --mode edits or --mode auto";
                 request.reply.send(Decision::Deny(Some(reason.into()))).ok();
+            }
+            UiEvent::Secret(ask) => {
+                ask.skip(Some("nobody can paste a key in print mode".into()));
             }
             UiEvent::Info(text) => eprintln!("{text}"),
             _ => {}

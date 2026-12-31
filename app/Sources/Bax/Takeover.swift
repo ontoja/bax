@@ -323,13 +323,21 @@ struct TakeoverBar: View {
                         .lineLimit(5)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                HStack(spacing: 8) {
-                    Spacer()
-                    Button("Deny") { computer.store?.answer(question, in: talk, "deny") }.buttonStyle(PillButton())
-                    if question.always != nil {
-                        Button("Always allow") { computer.store?.answer(question, in: talk, "always") }.buttonStyle(PillButton())
+                if question.form != nil {
+                    HStack(spacing: 8) {
+                        Spacer()
+                        Button("Skip") { computer.store?.answer(question, in: talk, "deny") }.buttonStyle(PillButton())
+                        Button("Open Bax") { computer.store?.show(talk) }.buttonStyle(PillButton(prominent: true))
                     }
-                    Button("Allow once") { computer.store?.answer(question, in: talk, "once") }.buttonStyle(PillButton(prominent: true))
+                } else {
+                    HStack(spacing: 8) {
+                        Spacer()
+                        Button("Deny") { computer.store?.answer(question, in: talk, "deny") }.buttonStyle(PillButton())
+                        if question.always != nil {
+                            Button("Always allow") { computer.store?.answer(question, in: talk, "always") }.buttonStyle(PillButton())
+                        }
+                        Button("Allow once") { computer.store?.answer(question, in: talk, "once") }.buttonStyle(PillButton(prominent: true))
+                    }
                 }
             }
         }

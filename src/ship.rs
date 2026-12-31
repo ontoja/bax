@@ -181,7 +181,7 @@ pub async fn draft(
 ) -> Result<Value> {
     let text = tokio::task::spawn_blocking(move || material(&cwd, pull, &files)).await??;
     let cancel = CancellationToken::new();
-    let messages = [Msg::user(text)];
+    let messages = [Msg::user(crate::secret::hide(&text).into_owned())];
     let ask = aside::ask(cfg, model, Some("low"), WRITE, &messages, &cancel, |_| {});
     let answer = tokio::time::timeout(std::time::Duration::from_secs(120), ask)
         .await

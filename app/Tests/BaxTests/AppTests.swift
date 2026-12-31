@@ -93,6 +93,93 @@ struct AppTests {
         await rig.close()
     }
 
+    private func askForKeys(_ rig: Rig) async throws -> Conversation {
+        rig.store.newTalk()
+        let talk = rig.store.fresh
+        talk.cwd = rig.home.appending(path: "work").path
+        talk.draft = "Connect the shop API"
+        rig.store.send(talk)
+        try await rig.wait("the window for the keys") { rig.store.keyAsk != nil }
+        return talk
+    }
+
+    @Test func aPastedKeyReachesTheFileAndNeverTheModel() async throws {
+        let rig = try await Rig()
+        let store = rig.store
+        let file = rig.home.appending(path: "work/.env")
+        try "PORT=3000\n".write(to: file, atomically: true, encoding: .utf8)
+        let talk = try await askForKeys(rig)
+        let ask = try #require(store.keyAsk)
+        #expect(ask.form.file == ".env")
+        #expect(ask.form.keys.map(\.name) == ["SHOP_KEY", "SHOP_ID"])
+        #expect(ask.form.keys.first?.link == "https://example.com/keys")
+        #expect(MenuPerch.mood(store) == .waiting)
+
+        store.postpone(ask)
+        #expect(store.keyAsk == nil)
+        #expect(!talk.questions.isEmpty)
+        store.resume(ask.question)
+        #expect(store.keyAsk?.id == ask.id)
+
+        await #expect(throws: (any Error).self) { try await store.give(["SHOP_KEY": "  "], ignore: true, to: ask) }
+        #expect(store.keyAsk?.id == ask.id)
+        try await store.give(["SHOP_KEY": " shop_live_4f9a8b7c6d5e \n"], ignore: true, to: ask)
+        #expect(store.keyAsk == nil)
+        try await rig.wait("the end of the turn") { !talk.running && talk.items.contains { $0.kind == .text } }
+        #expect(try String(contentsOf: file, encoding: .utf8) == "PORT=3000\nSHOP_KEY=shop_live_4f9a8b7c6d5e\n")
+
+        let sent = rig.model.heard.all.joined()
+        #expect(sent.contains("SHOP_KEY hidden by bax"))
+        #expect(sent.contains("PORT=3000"))
+        #expect(sent.contains("Left empty by the user: SHOP_ID"))
+        #expect(!sent.contains("shop_live_4f9a8b7c6d5e"))
+        await rig.store.quit()
+        let files = try #require(FileManager.default.enumerator(at: rig.home, includingPropertiesForKeys: nil)).compactMap { $0 as? URL }
+        let holders = files.filter { (try? Data(contentsOf: $0))?.range(of: Data("shop_live_4f9a8b7c6d5e".utf8)) != nil }
+        #expect(holders.map(\.lastPathComponent) == [".env"])
+        await rig.close()
+    }
+
+    @Test func theWindowOpensOverTheAppAndTakesAPastedKey() async throws {
+        let rig = try await Rig()
+        let board = NSPasteboard.withUniqueName()
+        KeyField.board = board
+        let window = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: 1000, height: 760), styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: RootView().environment(rig.store))
+        window.orderBack(nil)
+        let talk = try await askForKeys(rig)
+        try await rig.wait("the sheet") { window.attachedSheet != nil }
+        let sheet = try #require(window.attachedSheet)
+
+        board.clearContents()
+        board.setString("-----BEGIN KEY-----\nfirst-line-of-the-key\n-----END KEY-----\n", forType: .string)
+        try await Task.sleep(for: .milliseconds(600))
+        rig.click(400, fromTop: 338, in: sheet)
+        try await Task.sleep(for: .milliseconds(500))
+        rig.confirm(in: sheet)
+        try await rig.wait("the sheet to close") { window.attachedSheet == nil }
+        try await rig.wait("the end of the turn") { !talk.running && talk.items.contains { $0.kind == .text } }
+        let saved = try String(contentsOf: rig.home.appending(path: "work/.env"), encoding: .utf8)
+        #expect(saved == "SHOP_KEY=\"-----BEGIN KEY-----\\nfirst-line-of-the-key\\n-----END KEY-----\"\n")
+        #expect(!rig.model.heard.all.joined().contains("first-line-of-the-key"))
+        KeyField.board = .general
+        board.releaseGlobally()
+        window.contentView = nil
+        window.close()
+        await rig.close()
+    }
+
+    @Test func aSkippedKeyLetsTheModelGoOn() async throws {
+        let rig = try await Rig()
+        let talk = try await askForKeys(rig)
+        rig.store.answer(try #require(rig.store.keyAsk).question, in: talk, "deny")
+        try await rig.wait("the end of the turn") { !talk.running && talk.items.contains { $0.kind == .text } }
+        #expect(rig.model.heard.all.joined().contains("the user declined to give SHOP_KEY, SHOP_ID"))
+        #expect(!FileManager.default.fileExists(atPath: rig.home.appending(path: "work/.env").path))
+        await rig.close()
+    }
+
     @Test(arguments: [false, true]) func everyPageDraws(dark: Bool) async throws {
         let rig = try await Rig()
         let store = rig.store
@@ -114,6 +201,9 @@ struct AppTests {
         store.searching = true
         #expect(try await rig.paint(RootView(), dark: dark) > 25)
         store.searching = false
+        _ = try await askForKeys(rig)
+        let ask = try #require(store.keyAsk)
+        #expect(try await rig.paint(KeyWindow(ask: ask), dark: dark, size: CGSize(width: 460, height: 620)) > 25)
         await rig.close()
     }
 }

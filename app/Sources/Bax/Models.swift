@@ -89,6 +89,9 @@ nonisolated struct Event: Decodable, Sendable {
     var spent: Double?
     var budget: Double?
     var stop: Bool?
+    var file: String?
+    var git: String?
+    var keys: [KeyWish]?
 }
 
 nonisolated struct Provider: Decodable, Equatable, Identifiable, Sendable {
@@ -399,6 +402,7 @@ enum ToolLabel {
         case "computer_look": "Looked at"
         case "computer_act": "Did"
         case "project_read": "Read from the project"
+        case "secret_ask": "Asked for"
         case "artifact_guide": "Read the guide for"
         case "artifact_create": "Made"
         case "artifact_edit": "Edited"
@@ -435,6 +439,7 @@ enum ToolLabel {
         case "computer_open": "Opening"
         case "computer_look": "Looking at"
         case "computer_act": "On your Mac:"
+        case "secret_ask": "Waiting for"
         case "artifact_guide": "Reading the guide for"
         case "artifact_create": "Making"
         case "artifact_edit": "Editing"
@@ -460,6 +465,7 @@ enum ToolLabel {
         case "edit": "pencil"
         case "write": "doc.badge.plus"
         case "bash": "terminal"
+        case "secret_ask": "key"
         case "brain_search", "brain_read", "brain_write": "brain"
         case "delegate": "arrow.triangle.branch"
         case "sessions_list", "sessions_read", "sessions_ask": "bubble.left.and.bubble.right"
